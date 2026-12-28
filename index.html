@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aroma-Analyser — Huiles Essentielles Chémotypées</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #141929;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --text-primary: #e0e6ed;
+            --text-secondary: #a0a9b8;
+            --accent-cyan: #00d4ff;
+            --accent-magenta: #ff00d4;
+            --accent-purple: #8b5cf6;
+            --accent-green: #a3c293;
+            --accent-orange: #ff9a3c;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-glow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 212, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+        }
+        h1, h2, h3 { font-weight: 600; color: var(--text-primary); }
+
+        .top-header {
+            background-color: var(--bg-secondary);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 50;
+        }
+        .search-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            width: 100%;
+            max-width: 560px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .search-bar:focus { outline: none; border-color: var(--accent-cyan); box-shadow: var(--shadow-glow); }
+
+        .app-container { display: flex; min-height: calc(100vh - 70px); }
+
+        .sidebar {
+            flex: 0 0 320px;
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            max-height: calc(100vh - 70px);
+            position: sticky; top: 70px;
+        }
+        .sidebar h2 {
+            font-size: 1.2rem; margin-bottom: 1.5rem;
+            color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px;
+        }
+        .filter-group { margin-bottom: 1.8rem; }
+        .filter-group h3 {
+            font-size: 0.95rem; margin-bottom: 0.8rem; color: var(--text-secondary);
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; user-select: none;
+        }
+        .toggle-filter { font-size: 0.8rem; color: var(--accent-cyan); }
+        .filter-options { max-height: 220px; overflow-y: auto; transition: max-height 0.3s ease; }
+        .filter-options.collapsed { max-height: 0; overflow: hidden; }
+        .filter-options::-webkit-scrollbar { width: 5px; }
+        .filter-options::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 3px; }
+        .filter-option { display: flex; align-items: center; margin-bottom: 0.6rem; }
+        .filter-option input[type="checkbox"] { margin-right: 0.7rem; cursor: pointer; accent-color: var(--accent-cyan); }
+        .filter-option label { cursor: pointer; font-size: 0.85rem; color: var(--text-secondary); }
+        .filter-option label:hover { color: var(--text-primary); }
+        .filter-search {
+            width: 100%; background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 0.5rem; border-radius: 5px;
+            font-size: 0.85rem; margin-bottom: 0.7rem; font-family: inherit;
+        }
+        .filter-search:focus { outline: none; border-color: var(--accent-cyan); }
+
+        .main-content-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .sub-header {
+            background-color: var(--bg-secondary); padding: 1rem 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .logo {
+            font-size: 1.6rem; font-weight: 700;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .btn {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-purple));
+            color: var(--bg-primary); border: none; padding: 0.65rem 1.3rem;
+            border-radius: 50px; font-weight: 600; cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease; font-family: inherit; font-size: 0.9rem;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4); }
+        .btn-secondary {
+            background: var(--bg-card); color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.08); }
+        .btn-secondary.active {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-purple));
+            color: var(--bg-primary); border-color: transparent;
+        }
+        main { flex: 1; padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .view-toggle { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .results-count { font-size: 0.9rem; color: var(--text-secondary); }
+
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.4s ease; }
+
+        #oil-gallery {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;
+        }
+        #comparison-container, #lab-container {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 1.5rem;
+        }
+
+        .plant-card {
+            background: var(--bg-card); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 1.4rem; cursor: pointer; transition: all 0.3s ease;
+            display: flex; flex-direction: column; position: relative; overflow: hidden;
+        }
+        .plant-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+            transform: scaleX(0); transition: transform 0.3s ease;
+        }
+        .plant-card:hover::before { transform: scaleX(1); }
+        .plant-card:hover {
+            transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+            border-color: var(--accent-cyan);
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.6rem; }
+        .card-title h3 { font-size: 1.25rem; font-weight: 600; }
+        .card-title p { color: var(--text-secondary); font-size: 0.8rem; font-family: 'Roboto Mono', monospace; font-style: italic; }
+        .chemotype-badge {
+            display: inline-block; background: rgba(163, 194, 147, 0.15);
+            color: var(--accent-green); padding: 0.15rem 0.6rem;
+            border-radius: 20px; font-size: 0.7rem; font-weight: 600;
+            margin-top: 0.3rem; border: 1px solid rgba(163, 194, 147, 0.3);
+        }
+        .card-actions { display: flex; gap: 0.4rem; }
+        .icon-btn {
+            background: none; border: none; color: var(--text-secondary);
+            cursor: pointer; font-size: 1.1rem; transition: color 0.3s ease; padding: 0.2rem;
+        }
+        .icon-btn:hover { color: var(--accent-cyan); }
+        .icon-btn.active { color: var(--accent-magenta); }
+        .card-body { flex-grow: 1; }
+        .card-body .desc { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.8rem; }
+        .radar-chart-container { height: 160px; display: flex; justify-content: center; align-items: center; margin-bottom: 0.6rem; }
+        .card-footer .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .tag {
+            background: rgba(0, 212, 255, 0.1); color: var(--accent-cyan);
+            padding: 0.15rem 0.65rem; border-radius: 20px; font-size: 0.7rem;
+            font-weight: 500; border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .detail-card {
+            background: var(--bg-card); backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 1.5rem; display: flex; flex-direction: column;
+        }
+        .detail-card h2 {
+            font-size: 1.5rem; margin-bottom: 0.2rem;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .detail-card .latin-name {
+            font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;
+            font-family: 'Roboto Mono', monospace; font-style: italic;
+        }
+        .detail-section { margin-bottom: 1.2rem; }
+        .detail-section h3 {
+            font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--accent-cyan);
+            border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem;
+        }
+        .detail-section p, .detail-section li { color: var(--text-secondary); font-size: 0.82rem; }
+        .detail-section ul { list-style: none; padding-left: 0; }
+        .detail-section li { margin-bottom: 0.35rem; position: relative; padding-left: 18px; }
+        .detail-section li::before { content: '▸'; position: absolute; left: 0; color: var(--accent-magenta); font-weight: bold; }
+        .evidence-bar { width: 100%; background: var(--bg-card); border-radius: 10px; overflow: hidden; margin-top: 0.3rem; height: 6px; }
+        .evidence-level { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple)); }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(10, 14, 26, 0.85); backdrop-filter: blur(5px); animation: fadeIn 0.3s; }
+        .modal.active { display: block; }
+        .modal-content {
+            background-color: var(--bg-secondary); margin: 3% auto; padding: 2rem;
+            border: 1px solid var(--border-color); border-radius: 16px;
+            width: 90%; max-width: 900px; max-height: 90vh; overflow-y: auto;
+            animation: slideIn 0.3s; position: relative;
+        }
+        .modal-content::-webkit-scrollbar { width: 8px; }
+        .modal-content::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 4px; }
+        .close-btn { color: var(--text-secondary); position: absolute; top: 15px; right: 25px; font-size: 34px; font-weight: bold; cursor: pointer; line-height: 1; }
+        .close-btn:hover { color: var(--accent-magenta); }
+        .modal-body h2 { font-size: 2rem; margin-bottom: 0.2rem; background: linear-gradient(45deg, var(--accent-cyan), var(--accent-magenta)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .modal-body .latin-name { font-size: 1rem; color: var(--text-secondary); margin-bottom: 1rem; font-family: 'Roboto Mono', monospace; font-style: italic; }
+        .modal-section { margin-bottom: 1.5rem; }
+        .modal-section h3 { font-size: 1.1rem; margin-bottom: 0.7rem; color: var(--accent-cyan); border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem; }
+        .modal-section p, .modal-section li { color: var(--text-secondary); font-size: 0.9rem; }
+        .modal-section ul { list-style: none; padding-left: 0; }
+        .modal-section li { margin-bottom: 0.5rem; position: relative; padding-left: 22px; }
+        .modal-section li::before { content: '▸'; position: absolute; left: 0; color: var(--accent-magenta); font-weight: bold; }
+        .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .usage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; }
+        .usage-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.8rem; }
+        .usage-box strong { display: block; color: var(--accent-cyan); font-size: 0.8rem; margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .usage-box span { font-size: 0.82rem; color: var(--text-secondary); }
+        .ci-warning { background: rgba(255, 0, 212, 0.1); border-left: 3px solid var(--accent-magenta); padding: 0.6rem 0.9rem; border-radius: 4px; margin-bottom: 0.4rem; font-size: 0.82rem; color: #ffb3ec; }
+        .placeholder { grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-secondary); font-size: 1.1rem; }
+        .placeholder .big { font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.5; }
+
+        /* ===== NOUVEAU : RECHERCHE PAR SYMPTÔME ===== */
+        .symptom-search-wrap {
+            display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;
+        }
+        .symptom-search-box {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 1rem 1.4rem;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+        .symptom-search-box:focus { outline: none; border-color: var(--accent-cyan); box-shadow: var(--shadow-glow); }
+        .symptom-quick-tags {
+            display: flex; flex-wrap: wrap; gap: 0.5rem;
+        }
+        .quick-tag {
+            background: rgba(255, 154, 60, 0.12);
+            color: var(--accent-orange);
+            border: 1px solid rgba(255, 154, 60, 0.35);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quick-tag:hover { background: rgba(255, 154, 60, 0.25); transform: translateY(-1px); }
+        .symptom-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.2rem;
+        }
+        .symptom-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.4rem;
+            transition: all 0.3s;
+        }
+        .symptom-card:hover { border-color: var(--accent-orange); transform: translateY(-3px); }
+        .symptom-card h3 {
+            font-size: 1.15rem;
+            color: var(--accent-orange);
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .symptom-card .symptom-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.9rem;
+            font-style: italic;
+        }
+        .symptom-oils {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 0.9rem;
+        }
+        .symptom-oil-link {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(0, 212, 255, 0.06);
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 8px;
+            padding: 0.5rem 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+        .symptom-oil-link:hover {
+            background: rgba(0, 212, 255, 0.15);
+            border-color: var(--accent-cyan);
+        }
+        .symptom-oil-link .oil-name { color: var(--text-primary); font-weight: 500; }
+        .symptom-oil-link .oil-ct { color: var(--text-secondary); font-size: 0.75rem; font-family: 'Roboto Mono', monospace; }
+        .symptom-oil-link .go-arrow { color: var(--accent-cyan); font-size: 1rem; }
+        .symptom-recipe {
+            background: rgba(163, 194, 147, 0.08);
+            border-left: 3px solid var(--accent-green);
+            padding: 0.6rem 0.9rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--accent-green);
+        }
+        .symptom-recipe strong { display: block; margin-bottom: 0.2rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* ===== NOUVEAU : CALCULATEUR DE DILUTION ===== */
+        .dilution-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .dilution-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.6rem;
+        }
+        .dilution-card h3 {
+            font-size: 1.1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+        .dilution-field { margin-bottom: 1.2rem; }
+        .dilution-field label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+        }
+        .dilution-field input {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .dilution-field input:focus { outline: none; border-color: var(--accent-cyan); box-shadow: var(--shadow-glow); }
+        .dilution-presets {
+            display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;
+        }
+        .preset-btn {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent-purple);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .preset-btn:hover { background: rgba(139, 92, 246, 0.3); }
+        .dilution-result {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 212, 0.1));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 1.4rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .dilution-result .big-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent-cyan), var(--accent-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+        .dilution-result .label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+        }
+        .dilution-result .formula {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 0.6rem;
+            font-family: 'Roboto Mono', monospace;
+            opacity: 0.7;
+        }
+        .drops-visual {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: center;
+            margin-top: 1rem;
+            max-width: 340px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .drop-icon {
+            font-size: 1rem;
+            animation: dropPop 0.3s ease backwards;
+        }
+        @keyframes dropPop {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .dilution-reference {
+            margin-top: 1.5rem;
+        }
+        .dilution-reference table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+        .dilution-reference th, .dilution-reference td {
+            padding: 0.6rem 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .dilution-reference th {
+            color: var(--accent-cyan);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        .dilution-reference td { color: var(--text-secondary); }
+        .dilution-reference tr:hover td { background: rgba(255,255,255,0.02); }
+        .dilution-warning {
+            background: rgba(255, 154, 60, 0.1);
+            border-left: 3px solid var(--accent-orange);
+            padding: 0.7rem 1rem;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            color: #ffd1a3;
+            margin-top: 1rem;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        @media (max-width: 900px) {
+            .app-container { flex-direction: column; }
+            .sidebar { flex: none; width: 100%; position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .sub-header { flex-direction: column; gap: 0.8rem; }
+            #comparison-container, #lab-container { grid-template-columns: 1fr; }
+            .modal-grid { grid-template-columns: 1fr; }
+            .dilution-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="top-header">
+    <input type="search" id="search-input" class="search-bar" placeholder="Rechercher une huile, un chémotype, une propriété, un composé...">
+</header>
+
+<div class="app-container">
+    <aside class="sidebar" id="sidebar">
+        <h2>Filtres Avancés</h2>
+
+        <div class="filter-group">
+            <h3>Huiles essentielles <span class="toggle-filter" data-target="oil-filter">▼</span></h3>
+            <input type="text" class="filter-search" id="oil-search" placeholder="Rechercher une huile...">
+            <div class="filter-options" id="oil-filter"></div>
+        </div>
+
+        <div class="filter-group">
+            <h3>Famille chimique <span class="toggle-filter" data-target="family-filter">▼</span></h3>
+            <div class="filter-options" id="family-filter"></div>
+        </div>
+
+        <div class="filter-group">
+            <h3>Propriétés (≥ 4/5) <span class="toggle-filter" data-target="prop-filter">▼</span></h3>
+            <div class="filter-options" id="prop-filter"></div>
+        </div>
+
+        <div class="filter-group">
+            <h3>Indications <span class="toggle-filter" data-target="indication-filter">▼</span></h3>
+            <input type="text" class="filter-search" id="indication-search" placeholder="Rechercher une indication...">
+            <div class="filter-options" id="indication-filter"></div>
+        </div>
+
+        <div class="filter-group">
+            <h3>Contre-indications <span class="toggle-filter" data-target="ci-filter">▼</span></h3>
+            <div class="filter-options" id="ci-filter"></div>
+        </div>
+
+        <div class="filter-group">
+            <h3>Niveau de preuve <span class="toggle-filter" data-target="evidence-filter">▼</span></h3>
+            <div class="filter-options" id="evidence-filter">
+                <div class="filter-option"><input type="checkbox" id="ev-sci" value="scientifique"><label for="ev-sci">Scientifique avéré</label></div>
+                <div class="filter-option"><input type="checkbox" id="ev-trad" value="traditionnel"><label for="ev-trad">Usage traditionnel</label></div>
+            </div>
+        </div>
+
+        <button class="btn btn-secondary" id="reset-filters" style="width:100%; margin-top:0.5rem;">↺ Réinitialiser les filtres</button>
+    </aside>
+
+    <div class="main-content-area">
+        <div class="sub-header">
+            <div class="logo">🌿 Aroma-Analyser</div>
+            <button id="toggle-sidebar-btn" class="btn btn-secondary" style="display:none;">☰ Filtres</button>
+        </div>
+
+        <main>
+            <div class="toolbar">
+                <div class="view-toggle">
+                    <button class="btn btn-secondary view-btn active" data-view="gallery">📚 Galerie</button>
+                    <button class="btn btn-secondary view-btn" data-view="comparison">⇄ Comparaison (<span id="compare-count">0</span>)</button>
+                    <button class="btn btn-secondary view-btn" data-view="lab">★ Mon Labo (<span id="lab-count">0</span>)</button>
+                    <button class="btn btn-secondary view-btn" data-view="symptom">🔎 Symptômes</button>
+                    <button class="btn btn-secondary view-btn" data-view="dilution">💧 Dilution</button>
+                </div>
+                <div class="results-count"><span id="results-count">0</span> huile(s) affichée(s)</div>
+            </div>
+
+            <section id="gallery-view" class="view-section active">
+                <div id="oil-gallery"></div>
+            </section>
+
+            <section id="comparison-view" class="view-section">
+                <div id="comparison-container"></div>
+            </section>
+
+            <section id="lab-view" class="view-section">
+                <div id="lab-container"></div>
+            </section>
+
+            <!-- ===== NOUVEAU : VUE SYMPTÔMES ===== -->
+            <section id="symptom-view" class="view-section">
+                <div class="symptom-search-wrap">
+                    <input type="text" class="symptom-search-box" id="symptom-input" placeholder="🔍 Décrivez votre symptôme : mal de gorge, insomnie, brûlure, fatigue...">
+                    <div class="symptom-quick-tags" id="symptom-quick-tags"></div>
+                </div>
+                <div class="symptom-results" id="symptom-results"></div>
+            </section>
+
+            <!-- ===== NOUVEAU : VUE DILUTION ===== -->
+            <section id="dilution-view" class="view-section">
+                <div class="dilution-layout">
+                    <div class="dilution-card">
+                        <h3>💧 Calculateur de dilution</h3>
+                        <div class="dilution-field">
+                            <label for="dil-vol">Volume d'huile végétale (ml)</label>
+                            <input type="number" id="dil-vol" value="30" min="1" max="500" step="1">
+                        </div>
+                        <div class="dilution-field">
+                            <label for="dil-pct">Concentration souhaitée (%)</label>
+                            <input type="number" id="dil-pct" value="3" min="0.1" max="100" step="0.1">
+                        </div>
+                        <div class="dilution-presets">
+                            <button class="preset-btn" data-pct="1">1% (doux)</button>
+                            <button class="preset-btn" data-pct="2">2% (visage)</button>
+                            <button class="preset-btn" data-pct="3">3% (corps)</button>
+                            <button class="preset-btn" data-pct="5">5% (muscles)</button>
+                            <button class="preset-btn" data-pct="10">10% (local)</button>
+                        </div>
+                        <div class="dilution-result">
+                            <div class="big-number" id="dil-drops">18</div>
+                            <div class="label">gouttes d'huile essentielle</div>
+                            <div class="formula" id="dil-formula">30 ml × 3% ÷ 0,05 = 18 gouttes</div>
+                        </div>
+                        <div class="drops-visual" id="drops-visual"></div>
+                        <div class="dilution-warning">
+                            ⚠️ <strong>Rappel :</strong> 1 ml ≈ 20 gouttes. Pour les enfants, les femmes enceintes et les peaux sensibles, restez toujours à moins de 1%.
+                        </div>
+                    </div>
+
+                    <div class="dilution-card">
+                        <h3>📖 Guide des concentrations</h3>
+                        <div class="dilution-reference">
+                            <table>
+                                <thead>
+                                    <tr><th>Usage</th><th>Dilution</th><th>Exemple 30 ml</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Enfant &lt; 3 ans</td><td>0,5 %</td><td>3 gouttes</td></tr>
+                                    <tr><td>Enfant 3-6 ans</td><td>1 %</td><td>6 gouttes</td></tr>
+                                    <tr><td>Enfant 6-12 ans</td><td>1,5 %</td><td>9 gouttes</td></tr>
+                                    <tr><td>Adulte visage</td><td>1-2 %</td><td>6-12 gouttes</td></tr>
+                                    <tr><td>Adulte corps</td><td>2-3 %</td><td>12-18 gouttes</td></tr>
+                                    <tr><td>Massage localisé</td><td>5 %</td><td>30 gouttes</td></tr>
+                                    <tr><td>Douleur aiguë</td><td>10 %</td><td>60 gouttes</td></tr>
+                                    <tr><td>Usage pur (local)</td><td>100 %</td><td>—</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="dilution-warning" style="margin-top:1.5rem;">
+                            🧴 <strong>Huiles végétales recommandées :</strong> amande douce, jojoba, noisette, macadamia, coco fractionnée. Évitez le sésame et l'arachide (allergènes).
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div id="oil-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <div class="modal-body"></div>
+    </div>
+</div>
+
+<script>
+/* =========================================================
+   DONNÉES DES HUILES ESSENTIELLES CHÉMOTYPÉES
+   ========================================================= */
+const PROPS = [
+    { key: 'antiInfectieux', label: 'Anti-inf.', full: 'Anti-infectieux' },
+    { key: 'antiInflammatoire', label: 'Anti-infl.', full: 'Anti-inflammatoire' },
+    { key: 'calmant', label: 'Calmant', full: 'Calmant / Sédatif' },
+    { key: 'digestif', label: 'Digestif', full: 'Digestif' },
+    { key: 'tonique', label: 'Tonique', full: 'Tonique / Stimulant' },
+    { key: 'respiratoire', label: 'Respir.', full: 'Respiratoire' }
+];
+
+const oilsData = [
+    { id: 1, name: "Thym à thymol", latinName: "Thymus vulgaris", chemotype: "CT Thymol", family: "Phénols", description: "L'anti-infectieux majeur par excellence. Le thymol confère à cette huile un spectre d'action très large : bactéries, virus, champignons.", properties: { antiInfectieux: 5, antiInflammatoire: 3, calmant: 1, digestif: 2, tonique: 4, respiratoire: 4 }, tags: ["anti-infectieux", "bactéricide", "virucide", "immunité"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants-moins-de-6-ans", "irritant-peau"], usages: { "Cutanné": "2 gouttes diluées dans 10 ml d'huile végétale, en massage local.", "Orale": "1 goutte dans du miel, 2 à 3 fois par jour (sous conseil).", "Inhalation": "1 à 2 gouttes dans un bol d'eau chaude ou sur un mouchoir.", "Diffusion": "3 à 5 gouttes dans un diffuseur pour assainir l'air." }, indications: ["Infections ORL", "Bronchites", "Grippe", "Angines", "Infections urinaires"], chemicalCompounds: ["Thymol", "Carvacrol", "Paracymène", "γ-terpinène"], posologie: "Cutanné : 2-3 gouttes diluées dans 10 ml d'huile végétale. Orale : 1 goutte 2-3x/jour sous conseil médical. Ne pas utiliser pure sur la peau.", history: "Le thym était brûlé dans les temples grecs pour purifier l'air et honorer les dieux." },
+    { id: 2, name: "Origan compact", latinName: "Origanum compactum", chemotype: "CT Carvacrol/Thymol", family: "Phénols", description: "Puissant anti-infectieux à large spectre, très riche en carvacrol. À utiliser avec précaution (dermocaustique).", properties: { antiInfectieux: 5, antiInflammatoire: 3, calmant: 1, digestif: 3, tonique: 3, respiratoire: 4 }, tags: ["anti-infectieux", "bactéricide", "fongicide", "immunité"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau", "dermocaustique"], usages: { "Cutanné": "1 à 2 gouttes très diluées dans une huile végétale.", "Orale": "1 goutte dans du miel, 2 fois par jour maximum.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Infections digestives", "Infections ORL", "Bronchites", "Candidoses", "Parasitoses"], chemicalCompounds: ["Carvacrol", "Thymol", "Paracymène", "γ-terpinène"], posologie: "Dilution obligatoire. Voie orale : 1 goutte dans du miel 2x/jour, max 5 jours.", history: "L'origan était utilisé par les Grecs comme remède et comme symbole de joie." },
+    { id: 3, name: "Sarriette des montagnes", latinName: "Satureja montana", chemotype: "CT Carvacrol", family: "Phénols", description: "Anti-infectieux puissant et réchauffant, proche de l'origan. Excellente pour les infections digestives.", properties: { antiInfectieux: 5, antiInflammatoire: 2, calmant: 1, digestif: 4, tonique: 3, respiratoire: 3 }, tags: ["anti-infectieux", "digestif", "réchauffant", "bactéricide"], evidenceLevel: 4, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau", "dermocaustique"], usages: { "Cutanné": "1 à 2 gouttes très diluées, massage local.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 gouttes en diffusion." }, indications: ["Infections digestives", "Diarrhées", "Infections ORL", "Asthénie"], chemicalCompounds: ["Carvacrol", "Thymol", "Paracymène", "Linalol"], posologie: "Dilution obligatoire. Voie orale : 1 goutte dans miel 2x/jour.", history: "La sarriette était cultivée dans les jardins médiévaux pour ses vertus digestives." },
+    { id: 4, name: "Clou de girofle", latinName: "Syzygium aromaticum", chemotype: "CT Eugénol", family: "Phénols", description: "Anti-infectieux et anesthésique local majeur. L'eugénol est le phénol dominant.", properties: { antiInfectieux: 5, antiInflammatoire: 4, calmant: 2, digestif: 3, tonique: 2, respiratoire: 2 }, tags: ["anti-infectieux", "anesthésique", "dentaire", "antalgique"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau", "anticoagulants"], usages: { "Cutanné": "1 goutte diluée en massage local (dents, gencives).", "Orale": "1 goutte sur un support, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Maux de dents", "Infections ORL", "Aphtes", "Infections digestives", "Fatigue"], chemicalCompounds: ["Eugénol", "Acétate d'eugényle", "β-caryophyllène"], posologie: "Voie orale : 1 goutte sur support 2x/jour. Cutané : dilution à 1% maximum.", history: "Les Chinois mâchaient le clou de girofle pour rafraîchir l'haleine devant l'empereur." },
+    { id: 5, name: "Cannelle écorce", latinName: "Cinnamomum verum", chemotype: "CT Cinnamaldéhyde", family: "Aldéhydes", description: "Anti-infectieux puissant et réchauffant. Le cinnamaldéhyde est un aldéhyde aromatique très actif.", properties: { antiInfectieux: 5, antiInflammatoire: 3, calmant: 1, digestif: 4, tonique: 4, respiratoire: 3 }, tags: ["anti-infectieux", "réchauffant", "digestif", "tonique"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau", "dermocaustique"], usages: { "Cutanné": "1 goutte très diluée (0,5%), massage local.", "Orale": "1 goutte dans du miel, 2 fois par jour (max 5 jours).", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 gouttes en diffusion." }, indications: ["Infections ORL", "Grippe", "Infections digestives", "Asthénie", "Hypotension"], chemicalCompounds: ["Cinnamaldéhyde", "Eugénol", "Linalol", "β-caryophyllène"], posologie: "Dilution obligatoire. Voie orale : 1 goutte dans miel 2x/jour max 5 jours.", history: "La cannelle était plus précieuse que l'or dans l'Antiquité et réservée aux rois." },
+    { id: 6, name: "Ajowan", latinName: "Trachyspermum ammi", chemotype: "CT Thymol", family: "Phénols", description: "Anti-infectieux majeur, très riche en thymol. Proche du thym à thymol mais encore plus puissant.", properties: { antiInfectieux: 5, antiInflammatoire: 2, calmant: 1, digestif: 3, tonique: 3, respiratoire: 4 }, tags: ["anti-infectieux", "bactéricide", "respiratoire", "digestif"], evidenceLevel: 4, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau", "dermocaustique"], usages: { "Cutanné": "1 goutte diluée à 1% en massage local.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 gouttes en diffusion." }, indications: ["Bronchites", "Infections ORL", "Grippe", "Infections digestives"], chemicalCompounds: ["Thymol", "Paracymène", "γ-terpinène"], posologie: "Dilution obligatoire. Voie orale : 1 goutte dans miel 2x/jour.", history: "Utilisé en médecine ayurvédique et traditionnelle indienne pour les infections respiratoires." },
+    { id: 7, name: "Tea tree", latinName: "Melaleuca alternifolia", chemotype: "CT Terpinène-4-ol", family: "Alcools", description: "Anti-infectieux polyvalent, bien toléré. Le terpinène-4-ol est un alcool monoterpénique aux propriétés antibactériennes et antifongiques.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 1, digestif: 1, tonique: 2, respiratoire: 2 }, tags: ["anti-infectieux", "fongicide", "cutané", "acné"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants-moins-de-3-ans", "irritant-peau"], usages: { "Cutanné": "2 à 3 gouttes pures ou diluées en application locale.", "Orale": "Déconseillée.", "Inhalation": "2 gouttes dans un bol d'eau chaude.", "Diffusion": "3 à 5 gouttes en diffusion." }, indications: ["Acné", "Mycoses", "Infections cutanées", "Candidoses", "Infections ORL"], chemicalCompounds: ["Terpinène-4-ol", "γ-terpinène", "α-terpinène", "1,8-cinéole"], posologie: "Usage cutané : 2-3 gouttes pures en local. Diffusion : 3-5 gouttes.", history: "Utilisé par les Aborigènes d'Australie pour soigner les plaies et les infections cutanées." },
+    { id: 8, name: "Palmarosa", latinName: "Cymbopogon martinii", chemotype: "CT Géraniol", family: "Alcools", description: "Anti-infectieux doux et régénérant cutané. Riche en géraniol, un alcool monoterpénique bien toléré.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 2, digestif: 2, tonique: 2, respiratoire: 1 }, tags: ["anti-infectieux", "cutané", "régénérant", "fongicide"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse-premier-trimestre"], usages: { "Cutanné": "2 à 3 gouttes diluées en application locale.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Acné", "Mycoses", "Candidoses", "Infections cutanées", "Peau sèche"], chemicalCompounds: ["Géraniol", "Acétate de géranyle", "Linalol"], posologie: "Cutanné : 2-3 gouttes diluées dans une huile végétale. Orale : 1 goutte 2x/jour.", history: "Utilisée en Inde pour les soins de la peau et les infections fongiques." },
+    { id: 9, name: "Géranium rosat", latinName: "Pelargonium graveolens", chemotype: "CT Géraniol/Citronnellol", family: "Alcools", description: "Anti-infectieux et régénérant cutané, très utilisé en cosmétique. Odeur florale agréable.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 3, digestif: 1, tonique: 2, respiratoire: 1 }, tags: ["cutané", "régénérant", "calmant", "cosmétique"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: [], usages: { "Cutanné": "2 à 3 gouttes diluées en massage local.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 à 5 gouttes en diffusion." }, indications: ["Acné", "Brûlures", "Cicatrices", "Infections cutanées", "Stress"], chemicalCompounds: ["Géraniol", "Citronnellol", "Linalol", "Acétate de géranyle"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 3-5 gouttes. Bien toléré.", history: "Le géranium rosat était cultivé à La Réunion et à Grasse pour la parfumerie." },
+    { id: 10, name: "Lavande vraie (super)", latinName: "Lavandula angustifolia", chemotype: "CT Linalol/Acétate de linalyle", family: "Alcools", description: "L'huile essentielle apaisante par excellence. Polyvalente : calmante, anti-inflammatoire, cicatrisante.", properties: { antiInfectieux: 2, antiInflammatoire: 3, calmant: 5, digestif: 1, tonique: 1, respiratoire: 1 }, tags: ["calmant", "apaisant", "sommeil", "cicatrisant", "polyvalent"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: [], usages: { "Cutanné": "2 à 3 gouttes pures ou diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 à 2 gouttes sur un mouchoir.", "Diffusion": "3 à 5 gouttes en diffusion." }, indications: ["Anxiété", "Insomnie", "Brûlures", "Cicatrices", "Maux de tête", "Stress"], chemicalCompounds: ["Acétate de linalyle", "Linalol", "Terpinène-4-ol", "Camphre"], posologie: "Cutanné : 2-3 gouttes pures ou diluées. Diffusion : 3-5 gouttes. Bien tolérée.", history: "Les Romains utilisaient la lavande dans leurs bains (lavare = laver). Gattefossé découvrit ses vertus cicatrisantes en 1910." },
+    { id: 11, name: "Lavande aspic", latinName: "Lavandula latifolia", chemotype: "CT Camphre/1,8-cinéole", family: "Cétones", description: "Anti-inflammatoire et cicatrisante puissante. Plus camphrée que la lavande vraie, à réserver aux usages locaux.", properties: { antiInfectieux: 3, antiInflammatoire: 4, calmant: 2, digestif: 1, tonique: 1, respiratoire: 2 }, tags: ["anti-inflammatoire", "cicatrisant", "brûlures", "cutané"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants-moins-de-6-ans", "épilepsie"], usages: { "Cutanné": "2 à 3 gouttes pures en application locale.", "Orale": "Déconseillée.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Brûlures", "Cicatrices", "Eczéma", "Inflammations cutanées", "Plaies"], chemicalCompounds: ["Camphre", "1,8-cinéole", "Linalol", "β-caryophyllène"], posologie: "Usage cutané local : 2-3 gouttes pures sur la zone à traiter.", history: "Utilisée traditionnellement en Provence pour soigner brûlures et plaies." },
+    { id: 12, name: "Menthe poivrée", latinName: "Mentha piperita", chemotype: "CT Menthol", family: "Alcools", description: "Tonique et antalgique puissant. Le menthol procure une sensation de fraîcheur et soulage les douleurs.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 1, digestif: 4, tonique: 3, respiratoire: 3 }, tags: ["antalgique", "digestif", "fraîcheur", "maux-de-tête"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants-moins-de-6-ans", "épilepsie", "irritant-peau"], usages: { "Cutanné": "1 à 2 gouttes diluées en massage local (tempes, nuque).", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte sur un mouchoir.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Maux de tête", "Nausées", "Digestion difficile", "Fatigue", "Rhumes"], chemicalCompounds: ["Menthol", "Menthone", "Acétate de menthyle", "1,8-cinéole"], posologie: "Cutanné : 1-2 gouttes diluées. Orale : 1 goutte dans miel 2x/jour. Éviter le visage des enfants.", history: "Les Romains et les Grecs utilisaient la menthe pour parfumer les bains et faciliter la digestion." },
+    { id: 13, name: "Thym à linalol", latinName: "Thymus vulgaris", chemotype: "CT Linalol", family: "Alcools", description: "Anti-infectieux doux, bien toléré, adapté aux enfants et aux personnes sensibles. Moins agressif que le thymol.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 2, digestif: 2, tonique: 2, respiratoire: 3 }, tags: ["anti-infectieux", "doux", "enfants", "respiratoire"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse-premier-trimestre"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Infections ORL", "Bronchites", "Toux", "Fatigue"], chemicalCompounds: ["Linalol", "Terpinène-4-ol", "Thymol (traces)"], posologie: "Bien toléré. Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "Le thym à linalol est une variété plus douce, adaptée aux usages familiaux." },
+    { id: 14, name: "Coriandre", latinName: "Coriandrum sativum", chemotype: "CT Linalol", family: "Alcools", description: "Digestive et calmante. L'huile essentielle de coriandre est riche en linalol, ce qui lui confère douceur et efficacité.", properties: { antiInfectieux: 2, antiInflammatoire: 2, calmant: 3, digestif: 4, tonique: 2, respiratoire: 1 }, tags: ["digestif", "calmant", "ballonnements", "doux"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: [], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le ventre.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Digestion difficile", "Ballonnements", "Stress", "Insomnie"], chemicalCompounds: ["Linalol", "Géraniol", "Camphre", "α-pinène"], posologie: "Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "La coriandre était cultivée en Égypte et en Grèce antique pour ses vertus digestives." },
+    { id: 15, name: "Bois de Hô", latinName: "Cinnamomum camphora", chemotype: "CT 1,8-cinéole", family: "Oxydes", description: "Anti-infectieux respiratoire doux, proche du ravintsara. Bien toléré, adapté aux enfants.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 1, digestif: 1, tonique: 2, respiratoire: 4 }, tags: ["respiratoire", "anti-infectieux", "doux", "enfants"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: [], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le thorax.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 à 5 gouttes en diffusion." }, indications: ["Rhumes", "Toux", "Bronchites", "Sinusites", "Fatigue"], chemicalCompounds: ["1,8-cinéole", "α-pinène", "Camphre (traces)"], posologie: "Bien toléré. Cutanné : 2-3 gouttes diluées. Diffusion : 3-5 gouttes.", history: "Le bois de Hô est utilisé en médecine traditionnelle chinoise pour les affections respiratoires." },
+    { id: 16, name: "Ravintsara", latinName: "Cinnamomum camphora", chemotype: "CT 1,8-cinéole", family: "Oxydes", description: "Anti-infectieux et antiviral majeur, très bien toléré. L'huile essentielle de référence pour les infections virales.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 1, digestif: 1, tonique: 2, respiratoire: 5 }, tags: ["antiviral", "respiratoire", "immunité", "doux"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: [], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le thorax.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 à 2 gouttes dans un bol d'eau chaude.", "Diffusion": "3 à 5 gouttes en diffusion." }, indications: ["Grippe", "Rhumes", "Bronchites", "Sinusites", "Fatigue"], chemicalCompounds: ["1,8-cinéole", "α-pinène", "Sabinène", "Terpinène-4-ol"], posologie: "Très bien toléré. Diffusion : 3-5 gouttes. Cutanné : 2-3 gouttes diluées.", history: "Le ravintsara est originaire de Madagascar, où il est utilisé pour lutter contre les épidémies virales." },
+    { id: 17, name: "Eucalyptus radié", latinName: "Eucalyptus radiata", chemotype: "CT 1,8-cinéole", family: "Oxydes", description: "Anti-infectieux respiratoire doux, bien toléré. Le plus adapté des eucalyptus pour les enfants.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 1, digestif: 1, tonique: 2, respiratoire: 5 }, tags: ["respiratoire", "anti-infectieux", "doux", "enfants"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: ["enfants-moins-de-3-ans"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le thorax.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 à 2 gouttes dans un bol d'eau chaude.", "Diffusion": "3 à 5 gouttes en diffusion." }, indications: ["Rhumes", "Bronchites", "Sinusites", "Toux", "Otites"], chemicalCompounds: ["1,8-cinéole", "α-terpinéol", "Limonène", "α-pinène"], posologie: "Bien toléré. Diffusion : 3-5 gouttes. Cutanné : 2-3 gouttes diluées.", history: "L'eucalyptus radié est utilisé en Australie par les Aborigènes pour les affections respiratoires." },
+    { id: 18, name: "Eucalyptus globuleux", latinName: "Eucalyptus globulus", chemotype: "CT 1,8-cinéole", family: "Oxydes", description: "Anti-infectieux respiratoire puissant et expectorant. Plus fort que l'eucalyptus radié, à réserver aux adultes.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 1, digestif: 1, tonique: 2, respiratoire: 5 }, tags: ["respiratoire", "expectorant", "anti-infectieux", "adulte"], evidenceLevel: 5, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants-moins-de-6-ans", "asthme"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le thorax.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 à 2 gouttes dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Bronchites", "Rhumes", "Sinusites", "Toux grasse", "Fatigue"], chemicalCompounds: ["1,8-cinéole", "α-pinène", "Limonène", "Camphène"], posologie: "Adulte uniquement. Diffusion : 2-3 gouttes. Cutanné : 2-3 gouttes diluées.", history: "L'eucalyptus globuleux est utilisé depuis le XIXe siècle en Europe pour les affections pulmonaires." },
+    { id: 19, name: "Myrte", latinName: "Myrtus communis", chemotype: "CT Cinéole", family: "Oxydes", description: "Anti-infectieux respiratoire et assainissant. Le myrte est un arbuste méditerranéen symbolique.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 2, digestif: 1, tonique: 2, respiratoire: 4 }, tags: ["respiratoire", "anti-infectieux", "assainissant", "féminin"], evidenceLevel: 4, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Bronchites", "Sinusites", "Infections urinaires", "Acné", "Stress"], chemicalCompounds: ["1,8-cinéole", "α-pinène", "Linalol", "Acétate de myrtényle"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 3 gouttes.", history: "Le myrte était sacré pour les Grecs et les Romains, symbole de Vénus et de la féminité." },
+    { id: 20, name: "Hélichryse italienne (Immortelle)", latinName: "Helichrysum italicum", chemotype: "CT Nérone/Acétate de néryle", family: "Cétones", description: "Exceptionnel cicatrisant et anti-hématome. L'immortelle est l'huile essentielle de référence pour les bleus et les cicatrices.", properties: { antiInfectieux: 2, antiInflammatoire: 5, calmant: 2, digestif: 1, tonique: 1, respiratoire: 1 }, tags: ["anti-inflammatoire", "cicatrisant", "hématome", "bleus"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "anticoagulants"], usages: { "Cutanné": "2 à 3 gouttes pures ou diluées en massage local.", "Orale": "Déconseillée.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Hématomes", "Bleus", "Cicatrices", "Brûlures", "Entorses", "Inflammations"], chemicalCompounds: ["Nérone", "Acétate de néryle", "Italidiène", "Limonène"], posologie: "Usage cutané local : 2-3 gouttes pures ou diluées, 2-3x/jour.", history: "L'immortelle pousse en Corse et en Méditerranée. On dit qu'elle ne fane jamais, d'où son nom." },
+    { id: 21, name: "Gaulthérie couchée", latinName: "Gaultheria procumbens", chemotype: "CT Salicylate de méthyle", family: "Esters", description: "Anti-inflammatoire et antalgique puissant. Riche en salicylate de méthyle, proche de l'aspirine.", properties: { antiInfectieux: 1, antiInflammatoire: 5, calmant: 2, digestif: 1, tonique: 1, respiratoire: 1 }, tags: ["anti-inflammatoire", "antalgique", "douleurs", "rhumatismes"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "anticoagulants", "allergie-aspirine"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage local sur la zone douloureuse.", "Orale": "Déconseillée.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Douleurs musculaires", "Rhumatismes", "Arthrite", "Entorses", "Courbatures"], chemicalCompounds: ["Salicylate de méthyle", "Gaulthérine", "Limonène"], posologie: "Usage cutané local : 2-3 gouttes diluées dans une huile végétale, 2-3x/jour.", history: "Les Amérindiens utilisaient la gaulthérie pour soulager les douleurs musculaires et articulaires." },
+    { id: 22, name: "Épinette noire", latinName: "Picea mariana", chemotype: "CT Acétate de bornyle", family: "Esters", description: "Tonique et cortison-like. L'épinette noire est réputée pour son action sur les surrénales et la fatigue.", properties: { antiInfectieux: 2, antiInflammatoire: 3, calmant: 1, digestif: 1, tonique: 5, respiratoire: 2 }, tags: ["tonique", "fatigue", "cortison-like", "surrénales"], evidenceLevel: 3, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "hypertension"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le bas du dos.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Fatigue", "Asthénie", "Stress", "Douleurs articulaires"], chemicalCompounds: ["Acétate de bornyle", "Camphène", "α-pinène", "Limonène"], posologie: "Cutanné : 2-3 gouttes diluées en massage. Orale : 1 goutte 2x/jour.", history: "Utilisée par les peuples amérindiens du Canada pour la fatigue et les douleurs." },
+    { id: 23, name: "Ylang-ylang", latinName: "Cananga odorata", chemotype: "CT Linalol/Benzoate de benzyle", family: "Esters", description: "Calmante et aphrodisiaque. L'ylang-ylang est réputée pour ses vertus apaisantes et son parfum envoûtant.", properties: { antiInfectieux: 2, antiInflammatoire: 2, calmant: 5, digestif: 1, tonique: 2, respiratoire: 1 }, tags: ["calmant", "aphrodisiaque", "sommeil", "stress"], evidenceLevel: 3, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "irritant-peau"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le plexus solaire.", "Orale": "Déconseillée.", "Inhalation": "1 goutte sur un mouchoir.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Stress", "Anxiété", "Insomnie", "Tachycardie", "Baisse de libido"], chemicalCompounds: ["Linalol", "Benzoate de benzyle", "Géraniol", "β-caryophyllène"], posologie: "Diffusion : 2-3 gouttes. Cutanné : 2-3 gouttes diluées.", history: "L'ylang-ylang est originaire des Philippines et utilisé dans les rituels de beauté et de séduction." },
+    { id: 24, name: "Sauge sclarée", latinName: "Salvia sclarea", chemotype: "CT Acétate de linalyle", family: "Esters", description: "Calmante et équilibrante féminine. La sauge sclarée est réputée pour son action sur le système nerveux et hormonal.", properties: { antiInfectieux: 2, antiInflammatoire: 2, calmant: 4, digestif: 1, tonique: 1, respiratoire: 1 }, tags: ["calmant", "féminin", "hormonal", "stress"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "cancer-hormono-dépendant"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le bas-ventre ou le plexus.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Stress", "Troubles menstruels", "Ménopause", "Insomnie", "Anxiété"], chemicalCompounds: ["Acétate de linalyle", "Linalol", "Sclaréol", "α-pinène"], posologie: "Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "La sauge sclarée était utilisée au Moyen Âge pour ses vertus équilibrantes et féminines." },
+    { id: 25, name: "Romarin à camphre", latinName: "Rosmarinus officinalis", chemotype: "CT Camphre", family: "Cétones", description: "Tonique et stimulant. Le camphre est une cétone aux propriétés stimulantes et antispasmodiques.", properties: { antiInfectieux: 2, antiInflammatoire: 2, calmant: 1, digestif: 1, tonique: 4, respiratoire: 2 }, tags: ["tonique", "stimulant", "camphre", "musculaire"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "épilepsie"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage local.", "Orale": "Déconseillée.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Fatigue", "Douleurs musculaires", "Contractures", "Crampes"], chemicalCompounds: ["Camphre", "α-pinène", "Camphène", "Bornéol"], posologie: "Cutanné : 2-3 gouttes diluées en massage. Diffusion : 2-3 gouttes.", history: "Le romarin à camphre est utilisé depuis l'Antiquité pour stimuler la mémoire et le corps." },
+    { id: 26, name: "Romarin à verbénone", latinName: "Rosmarinus officinalis", chemotype: "CT Verbénone", family: "Cétones", description: "Hépatique et drainant. Le romarin à verbénone est réputé pour son action sur le foie et la vésicule biliaire.", properties: { antiInfectieux: 2, antiInflammatoire: 2, calmant: 1, digestif: 3, tonique: 4, respiratoire: 2 }, tags: ["hépatique", "drainant", "tonique", "foie"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "épilepsie"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le foie.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Fatigue", "Foie paresseux", "Digestion difficile", "Détox"], chemicalCompounds: ["Verbénone", "α-pinène", "Camphre", "Limonène"], posologie: "Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "Le romarin à verbénone est utilisé en Provence pour les cures hépatiques de printemps." },
+    { id: 27, name: "Romarin à cinéole", latinName: "Rosmarinus officinalis", chemotype: "CT 1,8-cinéole", family: "Oxydes", description: "Anti-infectieux respiratoire et tonique. Le romarin à cinéole est polyvalent : respiratoire, digestif et tonique.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 1, digestif: 2, tonique: 3, respiratoire: 4 }, tags: ["respiratoire", "anti-infectieux", "tonique", "polyvalent"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "épilepsie"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Bronchites", "Rhumes", "Fatigue", "Digestion difficile"], chemicalCompounds: ["1,8-cinéole", "α-pinène", "Camphre", "Limonène"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 3 gouttes.", history: "Le romarin à cinéole est la variété la plus utilisée en aromathérapie pour les infections respiratoires." },
+    { id: 28, name: "Camomille noble", latinName: "Chamaemelum nobile", chemotype: "CT Ester isobutyle", family: "Esters", description: "Calmante puissante et anti-inflammatoire. La camomille noble est une huile essentielle précieuse pour les troubles nerveux.", properties: { antiInfectieux: 1, antiInflammatoire: 3, calmant: 5, digestif: 2, tonique: 1, respiratoire: 1 }, tags: ["calmant", "sommeil", "anxiété", "anti-inflammatoire"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["allergie-astéracées"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le plexus solaire.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte sur un mouchoir.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Anxiété", "Insomnie", "Agitation", "Migraines", "Digestion nerveuse"], chemicalCompounds: ["Ester isobutyle", "Chamazulène", "α-bisabolol", "Pinène"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 2-3 gouttes.", history: "La camomille noble était utilisée par les Égyptiens et les Grecs pour ses vertus apaisantes." },
+    { id: 29, name: "Estragon", latinName: "Artemisia dracunculus", chemotype: "CT Estragole", family: "Phénols méthyl éthers", description: "Digestive et antispasmodique. L'estragon est réputé pour son action sur les troubles digestifs et les spasmes.", properties: { antiInfectieux: 2, antiInflammatoire: 2, calmant: 2, digestif: 5, tonique: 2, respiratoire: 1 }, tags: ["digestif", "antispasmodique", "ballonnements", "foie"], evidenceLevel: 3, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "enfants", "cancer-hormono-dépendant"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le ventre.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Digestion difficile", "Ballonnements", "Spasmes", "Aérophagie", "HoQUET"], chemicalCompounds: ["Estragole", "Limonène", "α-pinène", "Camphre"], posologie: "Cutanné : 2-3 gouttes diluées sur le ventre. Orale : 1 goutte 2x/jour.", history: "L'estragon était cultivé dans les jardins médiévaux pour ses vertus digestives." },
+    { id: 30, name: "Basilic exotique", latinName: "Ocimum basilicum", chemotype: "CT Estragole/Méthylchavicol", family: "Phénols méthyl éthers", description: "Digestive et antispasmodique. Le basilic exotique est une huile essentielle majeure pour les troubles digestifs et nerveux.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 3, digestif: 5, tonique: 2, respiratoire: 2 }, tags: ["digestif", "antispasmodique", "nerveux", "ballonnements"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "cancer-hormono-dépendant"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le ventre ou le plexus.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Digestion difficile", "Ballonnements", "Spasmes", "Stress", "Migraines"], chemicalCompounds: ["Estragole", "Méthylchavicol", "Linalol", "1,8-cinéole"], posologie: "Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "Le basilic était considéré comme une plante royale dans l'Antiquité et utilisé pour ses vertus digestives." },
+    { id: 31, name: "Fenouil", latinName: "Foeniculum vulgare", chemotype: "CT Anéthol", family: "Phénols méthyl éthers", description: "Digestive, carminative et galactogène. Le fenouil est traditionnellement utilisé pour les coliques et les ballonnements.", properties: { antiInfectieux: 2, antiInflammatoire: 1, calmant: 2, digestif: 5, tonique: 1, respiratoire: 1 }, tags: ["digestif", "carminatif", "lactation", "coliques"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "cancer-hormono-dépendant", "enfants-moins-de-6-ans"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le ventre.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Ballonnements", "Coliques", "Digestion difficile", "Allaitement"], chemicalCompounds: ["Anéthol", "Fenchone", "Estragole", "Limonène"], posologie: "Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "Le fenouil était utilisé par les Grecs et les Romains pour favoriser la lactation et la digestion." },
+    { id: 32, name: "Anis étoilé", latinName: "Illicium verum", chemotype: "CT Anéthol", family: "Phénols méthyl éthers", description: "Digestive et expectorante. L'anis étoilé est utilisé pour les troubles digestifs et respiratoires.", properties: { antiInfectieux: 3, antiInflammatoire: 1, calmant: 1, digestif: 4, tonique: 2, respiratoire: 3 }, tags: ["digestif", "expectorant", "respiratoire", "ballonnements"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "cancer-hormono-dépendant", "enfants"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le ventre ou le thorax.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Ballonnements", "Digestion difficile", "Toux", "Bronchites"], chemicalCompounds: ["Anéthol", "Trans-anéthol", "Limonène", "Estragole"], posologie: "Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "L'anis étoilé est utilisé en médecine traditionnelle chinoise depuis des millénaires." },
+    { id: 33, name: "Laurier noble", latinName: "Laurus nobilis", chemotype: "CT 1,8-cinéole", family: "Oxydes", description: "Anti-infectieux et tonique. Le laurier noble est utilisé pour les infections ORL et les troubles digestifs.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 2, digestif: 3, tonique: 2, respiratoire: 4 }, tags: ["anti-infectieux", "respiratoire", "digestif", "lymphatique"], evidenceLevel: 3, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "enfants"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Infections ORL", "Bronchites", "Digestion difficile", "Adénopathies"], chemicalCompounds: ["1,8-cinéole", "Linalol", "Eugénol", "α-pinène"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 3 gouttes.", history: "Le laurier noble était sacré pour Apollon et utilisé par la Pythie de Delphes." },
+    { id: 34, name: "Citron", latinName: "Citrus limon", chemotype: "CT Limonène", family: "Terpènes", description: "Tonique, antiseptique et stimulant hépatique. Le citron est une huile essentielle polyvalente et bien tolérée.", properties: { antiInfectieux: 4, antiInflammatoire: 1, calmant: 1, digestif: 3, tonique: 4, respiratoire: 2 }, tags: ["tonique", "détox", "foie", "purification"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["photosensibilisation-huile"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 à 5 gouttes en diffusion." }, indications: ["Fatigue", "Détox", "Digestion difficile", "Nausées", "Stress"], chemicalCompounds: ["Limonène", "β-pinène", "Citral", "Linalol"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 3-5 gouttes. Attention photosensibilisation.", history: "Le citron est utilisé depuis l'Antiquité pour purifier l'air et stimuler le corps." },
+    { id: 35, name: "Cèdre de l'Atlas", latinName: "Cedrus atlantica", chemotype: "CT Atlantone", family: "Terpènes", description: "Tonique et apaisant. Le cèdre de l'Atlas est utilisé pour les troubles nerveux et les problèmes respiratoires.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 3, digestif: 1, tonique: 2, respiratoire: 3 }, tags: ["calmant", "respiratoire", "tonique", "ancrage"], evidenceLevel: 3, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "enfants"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Stress", "Anxiété", "Bronchites", "Toux", "Fatigue"], chemicalCompounds: ["Atlantone", "Cédrol", "α-pinène", "Himachalène"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 3 gouttes.", history: "Le cèdre de l'Atlas est originaire du Maroc. Il était utilisé par les Égyptiens pour l'embaumement." },
+    { id: 36, name: "Pin sylvestre", latinName: "Pinus sylvestris", chemotype: "CT Pinène", family: "Terpènes", description: "Tonique et anti-infectieux respiratoire. Le pin sylvestre est utilisé pour les affections respiratoires et la fatigue.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 1, digestif: 1, tonique: 3, respiratoire: 4 }, tags: ["respiratoire", "tonique", "anti-infectieux", "fatigue"], evidenceLevel: 3, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Bronchites", "Rhumes", "Fatigue", "Asthénie"], chemicalCompounds: ["α-pinène", "β-pinène", "Limonène", "Camphène"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 3 gouttes.", history: "Le pin sylvestre était utilisé par les peuples nordiques pour purifier l'air et soigner les affections respiratoires." },
+    { id: 37, name: "Cyprès toujours vert", latinName: "Cupressus sempervirens", chemotype: "CT Pinène", family: "Terpènes", description: "Tonique veineux et apaisant. Le cyprès est utilisé pour les troubles circulatoires et les états de stress.", properties: { antiInfectieux: 2, antiInflammatoire: 1, calmant: 3, digestif: 1, tonique: 2, respiratoire: 2 }, tags: ["veineux", "circulation", "calmant", "deuil"], evidenceLevel: 3, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "enfants"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage local.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Jambes lourdes", "Varices", "Hémorroïdes", "Stress", "Toux spasmodique"], chemicalCompounds: ["α-pinène", "Cédrol", "Camphène", "Terpinène-4-ol"], posologie: "Cutanné : 2-3 gouttes diluées. Diffusion : 3 gouttes.", history: "Le cyprès est l'arbre des cimetières, symbole de vie éternelle et de consolation." },
+    { id: 38, name: "Niaouli", latinName: "Melaleuca quinquenervia", chemotype: "CT 1,8-cinéole", family: "Oxydes", description: "Anti-infectieux respiratoire et cutané. Le niaouli est une huile essentielle douce, adaptée aux enfants.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 1, digestif: 1, tonique: 2, respiratoire: 4 }, tags: ["respiratoire", "anti-infectieux", "doux", "enfants"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["enfants-moins-de-3-ans"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 à 5 gouttes en diffusion." }, indications: ["Rhumes", "Bronchites", "Sinusites", "Infections cutanées"], chemicalCompounds: ["1,8-cinéole", "α-pinène", "Limonène", "Terpinène-4-ol"], posologie: "Bien toléré. Diffusion : 3-5 gouttes. Cutanné : 2-3 gouttes diluées.", history: "Le niaouli est originaire de Nouvelle-Calédonie, utilisé traditionnellement pour les affections respiratoires." },
+    { id: 39, name: "Eucalyptus citronné", latinName: "Eucalyptus citriodora", chemotype: "CT Citronnellal", family: "Aldéhydes", description: "Anti-inflammatoire et antalgique. L'eucalyptus citronné est réputé pour son action sur les douleurs articulaires.", properties: { antiInfectieux: 2, antiInflammatoire: 5, calmant: 1, digestif: 1, tonique: 1, respiratoire: 2 }, tags: ["anti-inflammatoire", "antalgique", "articulations", "douleurs"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage local.", "Orale": "Déconseillée.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Douleurs articulaires", "Rhumatismes", "Tendinites", "Entorses", "Courbatures"], chemicalCompounds: ["Citronnellal", "Citronnellol", "Limonène", "1,8-cinéole"], posologie: "Usage cutané local : 2-3 gouttes diluées, 2-3x/jour.", history: "L'eucalyptus citronné est utilisé en Australie par les Aborigènes pour les douleurs articulaires." },
+    { id: 40, name: "Lédon du Groenland", latinName: "Ledum groenlandicum", chemotype: "CT Terpènes", family: "Terpènes", description: "Hépatique et drainant. Le lédon est utilisé pour les troubles hépatiques et les congestions.", properties: { antiInfectieux: 2, antiInflammatoire: 2, calmant: 1, digestif: 3, tonique: 3, respiratoire: 1 }, tags: ["hépatique", "drainant", "foie", "détox"], evidenceLevel: 3, evidenceType: "traditionnel", contraindications: ["grossesse", "allaitement", "enfants"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage sur le foie.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Foie paresseux", "Digestion difficile", "Fatigue", "Détox"], chemicalCompounds: ["Terpinène-4-ol", "Lédol", "α-pinène", "Limonène"], posologie: "Cutanné : 2-3 gouttes diluées sur le foie. Orale : 1 goutte 2x/jour.", history: "Le lédon du Groenland était utilisé par les Inuits pour les troubles hépatiques." },
+    { id: 41, name: "Thym à thuyanol", latinName: "Thymus vulgaris", chemotype: "CT Thuyanol", family: "Alcools", description: "Anti-infectieux et neurotonique. Le thym à thuyanol est une variante douce du thym, adaptée aux infections et à la fatigue nerveuse.", properties: { antiInfectieux: 4, antiInflammatoire: 2, calmant: 2, digestif: 2, tonique: 3, respiratoire: 3 }, tags: ["anti-infectieux", "neurotonique", "doux", "fatigue"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Infections ORL", "Bronchites", "Fatigue nerveuse", "Asthénie"], chemicalCompounds: ["Thuyanol", "Terpinène-4-ol", "Linalol", "Thymol (traces)"], posologie: "Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "Le thym à thuyanol est une variété plus douce, utilisée pour les infections et la fatigue." },
+    { id: 42, name: "Thym à carvacrol", latinName: "Thymus vulgaris", chemotype: "CT Carvacrol", family: "Phénols", description: "Anti-infectieux puissant. Le carvacrol est un phénol très actif, proche du thymol.", properties: { antiInfectieux: 5, antiInflammatoire: 3, calmant: 1, digestif: 3, tonique: 4, respiratoire: 4 }, tags: ["anti-infectieux", "bactéricide", "puissant", "immunité"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau", "dermocaustique"], usages: { "Cutanné": "1 à 2 gouttes très diluées en massage local.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Infections ORL", "Bronchites", "Grippe", "Infections digestives"], chemicalCompounds: ["Carvacrol", "Thymol", "Paracymène", "γ-terpinène"], posologie: "Dilution obligatoire. Voie orale : 1 goutte dans miel 2x/jour.", history: "Le thym à carvacrol est l'une des huiles essentielles les plus puissantes contre les infections." },
+    { id: 43, name: "Thym à géraniol", latinName: "Thymus vulgaris", chemotype: "CT Géraniol", family: "Alcools", description: "Anti-infectieux doux et antibactérien. Le thym à géraniol est adapté aux peaux sensibles.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 2, digestif: 2, tonique: 2, respiratoire: 3 }, tags: ["anti-infectieux", "doux", "peaux-sensibles", "antibactérien"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse-premier-trimestre"], usages: { "Cutanné": "2 à 3 gouttes diluées en massage.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "3 gouttes en diffusion." }, indications: ["Infections ORL", "Bronchites", "Infections cutanées", "Fatigue"], chemicalCompounds: ["Géraniol", "Linalol", "Terpinène-4-ol", "Thymol (traces)"], posologie: "Bien toléré. Cutanné : 2-3 gouttes diluées. Orale : 1 goutte 2x/jour.", history: "Le thym à géraniol est une variété douce, adaptée aux peaux sensibles et aux enfants." },
+    { id: 44, name: "Thym saturéoïde", latinName: "Thymus saturioides", chemotype: "CT Carvacrol/Thymol", family: "Phénols", description: "Anti-infectieux et antalgique. Le thym saturéoïde est un thym rampant, riche en carvacrol et thymol.", properties: { antiInfectieux: 5, antiInflammatoire: 3, calmant: 1, digestif: 3, tonique: 3, respiratoire: 4 }, tags: ["anti-infectieux", "antalgique", "puissant", "immunité"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants", "irritant-peau", "dermocaustique"], usages: { "Cutanné": "1 à 2 gouttes très diluées en massage local.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte dans un bol d'eau chaude.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Infections ORL", "Bronchites", "Rhumatismes", "Douleurs"], chemicalCompounds: ["Carvacrol", "Thymol", "Paracymène", "γ-terpinène"], posologie: "Dilution obligatoire. Voie orale : 1 goutte dans miel 2x/jour.", history: "Le thym saturéoïde est utilisé en Provence pour les infections et les douleurs." },
+    { id: 45, name: "Menthe des champs", latinName: "Mentha arvensis", chemotype: "CT Menthol", family: "Alcools", description: "Tonique et antalgique puissant. La menthe des champs est riche en menthol, plus encore que la menthe poivrée.", properties: { antiInfectieux: 3, antiInflammatoire: 2, calmant: 1, digestif: 3, tonique: 4, respiratoire: 3 }, tags: ["antalgique", "fraîcheur", "tonique", "maux-de-tête"], evidenceLevel: 4, evidenceType: "scientifique", contraindications: ["grossesse", "allaitement", "enfants-moins-de-6-ans", "épilepsie", "irritant-peau"], usages: { "Cutanné": "1 à 2 gouttes diluées en massage local.", "Orale": "1 goutte dans du miel, 2 fois par jour.", "Inhalation": "1 goutte sur un mouchoir.", "Diffusion": "2 à 3 gouttes en diffusion." }, indications: ["Maux de tête", "Fatigue", "Nausées", "Rhumes"], chemicalCompounds: ["Menthol", "Menthone", "Acétate de menthyle", "Limonène"], posologie: "Cutanné : 1-2 gouttes diluées. Éviter le visage des enfants.", history: "La menthe des champs est utilisée en Asie pour ses vertus rafraîchissantes et toniques." }
+];
+
+/* =========================================================
+   BASE DE DONNÉES DES SYMPTÔMES
+   ========================================================= */
+const symptomsDB = [
+    { id: 'gorge', name: 'Mal de gorge / Angine', keywords: ['gorge', 'angine', 'pharyngite', 'avaler', 'amygdale'], description: "Inflammation de la gorge, souvent d'origine virale ou bactérienne.", oilIds: [1, 7, 11, 2], recipe: "Gargarisme : 2 gouttes de tea tree + 1 goutte de thym thymol dans une cuillère de miel, 3x/jour." },
+    { id: 'rhume', name: 'Rhume / Grippe', keywords: ['rhume', 'grippe', 'nez', 'morve', 'éternuement', 'refroidissement'], description: "Infection virale des voies respiratoires supérieures.", oilIds: [16, 17, 7, 13], recipe: "Diffusion : 3 gouttes de ravintsara + 2 gouttes d'eucalyptus radié, 2x/jour pendant 20 min." },
+    { id: 'toux', name: 'Toux / Bronchite', keywords: ['toux', 'bronchite', 'expectoration', 'bronches', 'muqueux'], description: "Toux sèche ou grasse, bronchite aiguë ou chronique.", oilIds: [18, 13, 36, 38], recipe: "Onction thoracique : 3 gouttes d'eucalyptus globuleux + 2 gouttes de thym linalol dans 10 ml d'huile végétale." },
+    { id: 'sinusite', name: 'Sinusite', keywords: ['sinusite', 'sinus', 'nez bouché', 'pression'], description: "Inflammation des sinus, souvent accompagnée de maux de tête.", oilIds: [17, 16, 38, 12], recipe: "Inhalation : 2 gouttes de menthe poivrée + 2 gouttes d'eucalyptus radié dans un bol d'eau chaude." },
+    { id: 'tete', name: 'Maux de tête / Migraine', keywords: ['tête', 'migraine', 'céphalée', 'crâne', 'pulsation'], description: "Douleurs à la tête, migraines, céphalées de tension.", oilIds: [12, 10, 45, 28], recipe: "Massage tempes : 1 goutte de menthe poivrée + 1 goutte de lavande vraie diluées dans 5 ml d'huile végétale." },
+    { id: 'insomnie', name: 'Insomnie / Troubles du sommeil', keywords: ['insomnie', 'sommeil', 'dormir', 'nuit', 'éveil'], description: "Difficulté à s'endormir ou réveils nocturnes.", oilIds: [10, 28, 23, 24], recipe: "Diffusion nocturne : 3 gouttes de lavande vraie + 2 gouttes de camomille noble, 30 min avant le coucher." },
+    { id: 'stress', name: 'Stress / Anxiété', keywords: ['stress', 'anxiété', 'angoissé', 'nerveux', 'pression', 'panique'], description: "État de tension nerveuse, inquiétude, angoisse.", oilIds: [10, 28, 23, 24, 30], recipe: "Massage plexus solaire : 2 gouttes de lavande vraie + 1 goutte de camomille noble dans 5 ml d'huile végétale." },
+    { id: 'digestion', name: 'Digestion difficile / Ballonnements', keywords: ['digestion', 'ballonnement', 'ventre', 'gaz', 'aérophagie', 'lourd'], description: "Troubles digestifs, ballonnements, lourdeurs après les repas.", oilIds: [30, 29, 14, 31, 32], recipe: "Massage abdominal : 2 gouttes de basilic exotique + 2 gouttes de coriandre + 2 gouttes de fenouil dans 10 ml d'huile végétale." },
+    { id: 'nausee', name: 'Nausées / Mal des transports', keywords: ['nausée', 'vomissement', 'transport', 'mer', 'voiture', 'envie de vomir'], description: "Sensation de malaise gastrique, envie de vomir.", oilIds: [12, 34, 31, 14], recipe: "Inhalation : 1 goutte de menthe poivrée sur un mouchoir à respirer profondément." },
+    { id: 'douleurs', name: 'Douleurs musculaires / Courbatures', keywords: ['muscle', 'courbature', 'douleur', 'contracture', 'crampe', 'sport'], description: "Douleurs musculaires, contractures, crampes.", oilIds: [21, 39, 20, 25], recipe: "Massage local : 3 gouttes de gaulthérie + 2 gouttes d'eucalyptus citronné + 2 gouttes d'hélichryse dans 10 ml d'huile végétale." },
+    { id: 'articulations', name: 'Rhumatismes / Arthrose', keywords: ['rhumatisme', 'arthrose', 'articulation', 'genou', 'épaule', 'hanche'], description: "Douleurs articulaires chroniques, arthrose, rhumatismes.", oilIds: [21, 39, 20, 44], recipe: "Massage articulaire : 3 gouttes de gaulthérie + 2 gouttes d'eucalyptus citronné dans 10 ml d'huile végétale, 2x/jour." },
+    { id: 'brulure', name: 'Brûlures / Coups de soleil', keywords: ['brûlure', 'soleil', 'coup de soleil', 'chaleur', 'peau rouge'], description: "Brûlures légères, coups de soleil, échauffements cutanés.", oilIds: [10, 11, 20], recipe: "Application locale : 2 gouttes de lavande vraie pures sur la brûlure (refroidir d'abord à l'eau froide)." },
+    { id: 'hematome', name: 'Hématomes / Bleus / Cicatrices', keywords: ['bleu', 'hématome', 'cicatrice', 'coup', 'choc', 'ecchymose'], description: "Bleus, hématomes, cicatrices, suites de traumatismes.", oilIds: [20, 11, 9], recipe: "Massage local : 2 gouttes d'hélichryse + 2 gouttes de lavande aspic dans 5 ml d'huile végétale, 3x/jour." },
+    { id: 'acne', name: 'Acné / Peau à problèmes', keywords: ['acné', 'bouton', 'peau', 'gras', 'impureté', 'point noir'], description: "Acné, boutons, peau grasse ou irritée.", oilIds: [7, 8, 9, 19], recipe: "Soin local : 1 goutte de tea tree + 1 goutte de palmarosa diluées dans 5 ml d'huile de jojoba, appliquer matin et soir." },
+    { id: 'fatigue', name: 'Fatigue / Asthénie', keywords: ['fatigue', 'épuisé', 'asthenie', 'coup de barre', 'manque d\'énergie'], description: "Fatigue physique ou nerveuse, manque d'énergie.", oilIds: [22, 12, 34, 16, 26], recipe: "Massage dos : 3 gouttes d'épinette noire + 2 gouttes de romarin verbénone + 2 gouttes de citron dans 10 ml d'huile végétale." },
+    { id: 'jambes', name: 'Jambes lourdes / Circulation', keywords: ['jambe', 'lourde', 'circulation', 'varice', 'hémorroïde', 'veine'], description: "Jambes lourdes, varices, troubles veineux.", oilIds: [37, 19], recipe: "Massage jambes : 3 gouttes de cyprès + 2 gouttes de myrte dans 10 ml d'huile végétale, en remontant des chevilles vers les cuisses." },
+    { id: 'urinaire', name: 'Infections urinaires', keywords: ['urine', 'urinaire', 'cystite', 'brûlure urinaire', 'envie fréquente'], description: "Cystites, infections urinaires basses.", oilIds: [1, 19, 7], recipe: "Massage bas-ventre : 2 gouttes de myrte + 1 goutte de tea tree dans 5 ml d'huile végétale, 3x/jour." },
+    { id: 'candidose', name: 'Candidose / Mycoses', keywords: ['candidose', 'mycose', 'champignon', 'démangeaison', 'infection cutanée'], description: "Infections fongiques cutanées ou muqueuses.", oilIds: [7, 8, 2, 33], recipe: "Application locale : 2 gouttes de tea tree + 2 gouttes de palmarosa diluées dans 5 ml d'huile végétale, 2x/jour." },
+    { id: 'foie', name: 'Foie paresseux / Détox', keywords: ['foie', 'détox', 'drainage', 'gueule de bois', 'nauséeux'], description: "Surcharge hépatique, besoin de drainage, fatigue digestive.", oilIds: [26, 34, 40], recipe: "Massage foie : 2 gouttes de romarin verbénone + 2 gouttes de citron + 1 goutte de lédon dans 10 ml d'huile végétale, 2x/jour." },
+    { id: 'dent', name: 'Maux de dents / Gingivite', keywords: ['dent', 'dentaire', 'gencive', 'carie', 'rage de dent'], description: "Douleurs dentaires, gingivites, aphtes.", oilIds: [4, 33, 7], recipe: "Application locale : 1 goutte de clou de girofle diluée dans 5 ml d'huile végétale, appliquer sur la gencive avec un coton-tige." }
+];
+
+/* =========================================================
+   ÉTAT
+   ========================================================= */
+let compareIds = [];
+let labIds = [];
+let currentFilters = {
+    search: '',
+    oilIds: new Set(),
+    families: new Set(),
+    props: new Set(),
+    indications: new Set(),
+    contraindications: new Set(),
+    evidence: new Set()
+};
+
+/* =========================================================
+   RADAR CHART
+   ========================================================= */
+function createRadarChart(props, size = 160) {
+    const keys = ['antiInfectieux', 'antiInflammatoire', 'calmant', 'digestif', 'tonique', 'respiratoire'];
+    const labels = ['Anti-inf.', 'Anti-infl.', 'Calmant', 'Digestif', 'Tonique', 'Respir.'];
+    const values = keys.map(k => props[k] || 0);
+    const cx = size / 2, cy = size / 2;
+    const r = size * 0.30;
+    const angles = [-90, -30, 30, 90, 150, 210].map(a => a * Math.PI / 180);
+    let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="overflow:visible">`;
+    for (let level = 1; level <= 5; level++) {
+        const rr = r * level / 5;
+        const pts = angles.map(a => `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`).join(' ');
+        svg += `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+    }
+    angles.forEach(a => {
+        svg += `<line x1="${cx}" y1="${cy}" x2="${cx + r * Math.cos(a)}" y2="${cy + r * Math.sin(a)}" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>`;
+    });
+    const dataPts = values.map((v, i) => {
+        const rr = r * v / 5;
+        return `${cx + rr * Math.cos(angles[i])},${cy + rr * Math.sin(angles[i])}`;
+    }).join(' ');
+    svg += `<polygon points="${dataPts}" fill="rgba(0, 212, 255, 0.22)" stroke="#00d4ff" stroke-width="2"/>`;
+    values.forEach((v, i) => {
+        const rr = r * v / 5;
+        svg += `<circle cx="${cx + rr * Math.cos(angles[i])}" cy="${cy + rr * Math.sin(angles[i])}" r="3" fill="#ff00d4"/>`;
+    });
+    labels.forEach((label, i) => {
+        const lr = r + 14;
+        const lx = cx + lr * Math.cos(angles[i]);
+        const ly = cy + lr * Math.sin(angles[i]);
+        const anchor = Math.abs(Math.cos(angles[i])) < 0.15 ? 'middle' : (Math.cos(angles[i]) > 0 ? 'start' : 'end');
+        svg += `<text x="${lx}" y="${ly}" font-size="8" fill="#a0a9b8" text-anchor="${anchor}" dominant-baseline="middle" font-family="Poppins, sans-serif">${label}</text>`;
+    });
+    svg += `</svg>`;
+    return svg;
+}
+
+/* =========================================================
+   FILTRES
+   ========================================================= */
+function buildFilterOptions() {
+    const oilFilter = document.getElementById('oil-filter');
+    oilFilter.innerHTML = oilsData.map(o =>
+        `<div class="filter-option"><input type="checkbox" id="oil-${o.id}" value="${o.id}" data-filter="oil"><label for="oil-${o.id}">${o.name}</label></div>`
+    ).join('');
+
+    const families = [...new Set(oilsData.map(o => o.family))].sort();
+    document.getElementById('family-filter').innerHTML = families.map(f =>
+        `<div class="filter-option"><input type="checkbox" id="fam-${f.replace(/\s/g,'')}" value="${f}" data-filter="family"><label for="fam-${f.replace(/\s/g,'')}">${f}</label></div>`
+    ).join('');
+
+    document.getElementById('prop-filter').innerHTML = PROPS.map(p =>
+        `<div class="filter-option"><input type="checkbox" id="prop-${p.key}" value="${p.key}" data-filter="prop"><label for="prop-${p.key}">${p.full}</label></div>`
+    ).join('');
+
+    const indications = [...new Set(oilsData.flatMap(o => o.indications))].sort();
+    document.getElementById('indication-filter').innerHTML = indications.map(ind =>
+        `<div class="filter-option"><input type="checkbox" id="ind-${ind.replace(/\s/g,'')}" value="${ind}" data-filter="indication"><label for="ind-${ind.replace(/\s/g,'')}">${ind}</label></div>`
+    ).join('');
+
+    const cis = [...new Set(oilsData.flatMap(o => o.contraindications))].sort();
+    document.getElementById('ci-filter').innerHTML = cis.map(ci =>
+        `<div class="filter-option"><input type="checkbox" id="ci-${ci.replace(/\s/g,'')}" value="${ci}" data-filter="ci"><label for="ci-${ci.replace(/\s/g,'')}">${ci.replace(/-/g,' ')}</label></div>`
+    ).join('');
+}
+
+function getFilteredOils() {
+    return oilsData.filter(o => {
+        if (currentFilters.search) {
+            const q = currentFilters.search.toLowerCase();
+            const hay = [o.name, o.latinName, o.chemotype, o.family, o.description,
+                ...o.tags, ...o.chemicalCompounds, ...o.indications].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        if (currentFilters.oilIds.size && !currentFilters.oilIds.has(o.id)) return false;
+        if (currentFilters.families.size && !currentFilters.families.has(o.family)) return false;
+        if (currentFilters.props.size) {
+            let ok = false;
+            currentFilters.props.forEach(p => { if ((o.properties[p] || 0) >= 4) ok = true; });
+            if (!ok) return false;
+        }
+        if (currentFilters.indications.size) {
+            let ok = false;
+            currentFilters.indications.forEach(ind => { if (o.indications.includes(ind)) ok = true; });
+            if (!ok) return false;
+        }
+        if (currentFilters.contraindications.size) {
+            let ok = false;
+            currentFilters.contraindications.forEach(ci => { if (o.contraindications.includes(ci)) ok = true; });
+            if (!ok) return false;
+        }
+        if (currentFilters.evidence.size && !currentFilters.evidence.has(o.evidenceType)) return false;
+        return true;
+    });
+}
+
+/* =========================================================
+   RENDU GALERIE
+   ========================================================= */
+function renderGallery() {
+    const oils = getFilteredOils();
+    const gallery = document.getElementById('oil-gallery');
+    document.getElementById('results-count').textContent = oils.length;
+
+    if (!oils.length) {
+        gallery.innerHTML = `<div class="placeholder"><span class="big">🔍</span>Aucune huile ne correspond à vos filtres.</div>`;
+        return;
+    }
+
+    gallery.innerHTML = oils.map(o => {
+        const isCompare = compareIds.includes(o.id);
+        const isLab = labIds.includes(o.id);
+        return `
+        <article class="plant-card" data-id="${o.id}">
+            <div class="card-header">
+                <div class="card-title">
+                    <h3>${o.name}</h3>
+                    <p>${o.latinName}</p>
+                    <span class="chemotype-badge">${o.chemotype}</span>
+                </div>
+                <div class="card-actions">
+                    <button class="icon-btn ${isCompare ? 'active' : ''}" data-action="compare" data-id="${o.id}" title="Ajouter à la comparaison">⇄</button>
+                    <button class="icon-btn ${isLab ? 'active' : ''}" data-action="lab" data-id="${o.id}" title="Ajouter à mon labo">★</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="desc">${o.description}</p>
+                <div class="radar-chart-container">${createRadarChart(o.properties)}</div>
+            </div>
+            <div class="card-footer">
+                <div class="tags">${o.tags.slice(0, 4).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+            </div>
+        </article>`;
+    }).join('');
+
+    gallery.querySelectorAll('.plant-card').forEach(card => {
+        card.addEventListener('click', e => {
+            if (e.target.closest('button')) return;
+            openModal(parseInt(card.dataset.id));
+        });
+    });
+    gallery.querySelectorAll('[data-action="compare"]').forEach(btn => {
+        btn.addEventListener('click', e => { e.stopPropagation(); toggleCompare(parseInt(btn.dataset.id)); });
+    });
+    gallery.querySelectorAll('[data-action="lab"]').forEach(btn => {
+        btn.addEventListener('click', e => { e.stopPropagation(); toggleLab(parseInt(btn.dataset.id)); });
+    });
+}
+
+/* =========================================================
+   RENDU COMPARAISON
+   ========================================================= */
+function renderComparison() {
+    const container = document.getElementById('comparison-container');
+    document.getElementById('compare-count').textContent = compareIds.length;
+
+    if (!compareIds.length) {
+        container.innerHTML = `<div class="placeholder"><span class="big">⇄</span>Sélectionnez des huiles via le bouton ⇄ pour les comparer.</div>`;
+        return;
+    }
+
+    const oils = compareIds.map(id => oilsData.find(o => o.id === id)).filter(Boolean);
+    container.innerHTML = oils.map(o => `
+        <div class="detail-card">
+            <h2>${o.name}</h2>
+            <div class="latin-name">${o.latinName} — ${o.chemotype}</div>
+            <div class="detail-section">
+                <h3>Propriétés</h3>
+                ${PROPS.map(p => `
+                    <div style="margin-bottom:0.5rem;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-secondary);">
+                            <span>${p.full}</span><span>${o.properties[p.key]}/5</span>
+                        </div>
+                        <div class="evidence-bar"><div class="evidence-level" style="width:${(o.properties[p.key] / 5) * 100}%"></div></div>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="detail-section">
+                <h3>Famille & Chémotype</h3>
+                <p><strong>Famille :</strong> ${o.family}</p>
+                <p><strong>Chémotype :</strong> ${o.chemotype}</p>
+                <p><strong>Composés :</strong> ${o.chemicalCompounds.join(', ')}</p>
+            </div>
+            <div class="detail-section">
+                <h3>Indications</h3>
+                <ul>${o.indications.map(i => `<li>${i}</li>`).join('')}</ul>
+            </div>
+            <div class="detail-section">
+                <h3>Contre-indications</h3>
+                ${o.contraindications.length
+                    ? o.contraindications.map(ci => `<div class="ci-warning">⚠ ${ci.replace(/-/g, ' ')}</div>`).join('')
+                    : '<p>Aucune contre-indication majeure connue.</p>'}
+            </div>
+            <button class="btn btn-secondary" style="margin-top:0.5rem;" onclick="removeCompare(${o.id})">Retirer de la comparaison</button>
+        </div>
+    `).join('');
+}
+
+/* =========================================================
+   RENDU MON LABO
+   ========================================================= */
+function renderLab() {
+    const container = document.getElementById('lab-container');
+    document.getElementById('lab-count').textContent = labIds.length;
+
+    if (!labIds.length) {
+        container.innerHTML = `<div class="placeholder"><span class="big">★</span>Ajoutez vos huiles favorites via l'étoile ★ pour constituer votre labo personnel.</div>`;
+        return;
+    }
+
+    const oils = labIds.map(id => oilsData.find(o => o.id === id)).filter(Boolean);
+    container.innerHTML = oils.map(o => `
+        <div class="detail-card">
+            <h2>${o.name}</h2>
+            <div class="latin-name">${o.latinName} — ${o.chemotype}</div>
+            <div class="detail-section">
+                <h3>Description</h3>
+                <p>${o.description}</p>
+            </div>
+            <div class="detail-section">
+                <h3>Posologie</h3>
+                <p>${o.posologie}</p>
+            </div>
+            <div class="detail-section">
+                <h3>Usages</h3>
+                <div class="usage-grid">
+                    ${Object.entries(o.usages).map(([mode, desc]) =>
+                        `<div class="usage-box"><strong>${mode}</strong><span>${desc}</span></div>`
+                    ).join('')}
+                </div>
+            </div>
+            <div class="detail-section">
+                <h3>Niveau de preuve</h3>
+                <div class="evidence-bar"><div class="evidence-level" style="width:${(o.evidenceLevel / 5) * 100}%"></div></div>
+                <p style="margin-top:0.4rem;font-size:0.8rem;">${o.evidenceType === 'scientifique' ? 'Scientifique avéré' : 'Usage traditionnel'} — ${o.evidenceLevel}/5</p>
+            </div>
+            <button class="btn btn-secondary" style="margin-top:0.5rem;" onclick="removeLab(${o.id})">Retirer de mon labo</button>
+        </div>
+    `).join('');
+}
+
+/* =========================================================
+   RENDU SYMPTÔMES
+   ========================================================= */
+function renderSymptomQuickTags() {
+    const container = document.getElementById('symptom-quick-tags');
+    container.innerHTML = symptomsDB.slice(0, 8).map(s =>
+        `<button class="quick-tag" data-symptom="${s.id}">${s.name}</button>`
+    ).join('');
+    container.querySelectorAll('.quick-tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('symptom-input').value = btn.textContent;
+            renderSymptomResults(btn.textContent);
+        });
+    });
+}
+
+function renderSymptomResults(query = '') {
+    const container = document.getElementById('symptom-results');
+    const q = query.toLowerCase().trim();
+
+    let matches = [];
+    if (!q) {
+        matches = symptomsDB;
+    } else {
+        matches = symptomsDB.filter(s => {
+            if (s.name.toLowerCase().includes(q)) return true;
+            if (s.description.toLowerCase().includes(q)) return true;
+            if (s.keywords.some(k => k.toLowerCase().includes(q) || q.includes(k.toLowerCase()))) return true;
+            // Recherche aussi dans les noms d'huiles recommandées
+            const oilNames = s.oilIds.map(id => {
+                const o = oilsData.find(x => x.id === id);
+                return o ? (o.name + ' ' + o.tags.join(' ')).toLowerCase() : '';
+            }).join(' ');
+            if (oilNames.includes(q)) return true;
+            return false;
+        });
+    }
+
+    if (!matches.length) {
+        container.innerHTML = `<div class="placeholder"><span class="big">🤔</span>Aucun symptôme trouvé pour « ${query} ».<br><span style="font-size:0.85rem;">Essayez : mal de gorge, insomnie, fatigue, brûlure...</span></div>`;
+        return;
+    }
+
+    container.innerHTML = matches.map(s => {
+        const oils = s.oilIds.map(id => oilsData.find(o => o.id === id)).filter(Boolean);
+        return `
+        <div class="symptom-card">
+            <h3>🩺 ${s.name}</h3>
+            <p class="symptom-desc">${s.description}</p>
+            <div class="symptom-oils">
+                ${oils.map(o => `
+                    <div class="symptom-oil-link" data-oil-id="${o.id}">
+                        <div>
+                            <div class="oil-name">${o.name}</div>
+                            <div class="oil-ct">${o.chemotype}</div>
+                        </div>
+                        <span class="go-arrow">→</span>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="symptom-recipe">
+                <strong>💡 Recette recommandée</strong>
+                ${s.recipe}
+            </div>
+        </div>`;
+    }).join('');
+
+    container.querySelectorAll('.symptom-oil-link').forEach(el => {
+        el.addEventListener('click', () => {
+            openModal(parseInt(el.dataset.oilId));
+        });
+    });
+}
+
+/* =========================================================
+   CALCULATEUR DE DILUTION
+   ========================================================= */
+function updateDilution() {
+    const vol = parseFloat(document.getElementById('dil-vol').value) || 0;
+    const pct = parseFloat(document.getElementById('dil-pct').value) || 0;
+    // 1 ml ≈ 20 gouttes → 1 goutte = 0.05 ml
+    const drops = Math.round(vol * (pct / 100) / 0.05);
+    const oilMl = (vol * pct / 100).toFixed(2);
+
+    document.getElementById('dil-drops').textContent = drops;
+    document.getElementById('dil-formula').textContent =
+        `${vol} ml × ${pct}% ÷ 0,05 = ${drops} gouttes (${oilMl} ml d'HE)`;
+
+    // Visualisation des gouttes (max 60)
+    const visual = document.getElementById('drops-visual');
+    const show = Math.min(drops, 60);
+    visual.innerHTML = '';
+    for (let i = 0; i < show; i++) {
+        const drop = document.createElement('span');
+        drop.className = 'drop-icon';
+        drop.textContent = '💧';
+        drop.style.animationDelay = (i * 15) + 'ms';
+        visual.appendChild(drop);
+    }
+    if (drops > 60) {
+        const more = document.createElement('span');
+        more.style.fontSize = '0.8rem';
+        more.style.color = 'var(--text-secondary)';
+        more.style.marginLeft = '0.5rem';
+        more.textContent = `+${drops - 60}`;
+        visual.appendChild(more);
+    }
+}
+
+/* =========================================================
+   MODALE
+   ========================================================= */
+function openModal(id) {
+    const o = oilsData.find(x => x.id === id);
+    if (!o) return;
+    const modal = document.getElementById('oil-modal');
+    const body = modal.querySelector('.modal-body');
+    body.innerHTML = `
+        <h2>${o.name}</h2>
+        <div class="latin-name">${o.latinName} — ${o.chemotype}</div>
+        <div class="modal-grid">
+            <div>
+                <div class="modal-section">
+                    <h3>Description</h3>
+                    <p>${o.description}</p>
+                </div>
+                <div class="modal-section">
+                    <h3>Profil des propriétés</h3>
+                    <div style="display:flex;justify-content:center;">${createRadarChart(o.properties, 220)}</div>
+                </div>
+                <div class="modal-section">
+                    <h3>Famille & composés</h3>
+                    <p><strong>Famille :</strong> ${o.family}</p>
+                    <p><strong>Chémotype :</strong> ${o.chemotype}</p>
+                    <ul>${o.chemicalCompounds.map(c => `<li>${c}</li>`).join('')}</ul>
+                </div>
+            </div>
+            <div>
+                <div class="modal-section">
+                    <h3>Usages</h3>
+                    <div class="usage-grid">
+                        ${Object.entries(o.usages).map(([mode, desc]) =>
+                            `<div class="usage-box"><strong>${mode}</strong><span>${desc}</span></div>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div class="modal-section">
+                    <h3>Indications</h3>
+                    <ul>${o.indications.map(i => `<li>${i}</li>`).join('')}</ul>
+                </div>
+                <div class="modal-section">
+                    <h3>Posologie</h3>
+                    <p>${o.posologie}</p>
+                </div>
+                <div class="modal-section">
+                    <h3>Contre-indications</h3>
+                    ${o.contraindications.length
+                        ? o.contraindications.map(ci => `<div class="ci-warning">⚠ ${ci.replace(/-/g, ' ')}</div>`).join('')
+                        : '<p>Aucune contre-indication majeure connue.</p>'}
+                </div>
+                <div class="modal-section">
+                    <h3>Niveau de preuve</h3>
+                    <div class="evidence-bar"><div class="evidence-level" style="width:${(o.evidenceLevel / 5) * 100}%"></div></div>
+                    <p style="margin-top:0.4rem;font-size:0.85rem;">${o.evidenceType === 'scientifique' ? 'Scientifique avéré' : 'Usage traditionnel'} — ${o.evidenceLevel}/5</p>
+                </div>
+                <div class="modal-section">
+                    <h3>Histoire & tradition</h3>
+                    <p>${o.history}</p>
+                </div>
+            </div>
+        </div>
+    `;
+    modal.classList.add('active');
+}
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+function toggleCompare(id) {
+    const idx = compareIds.indexOf(id);
+    if (idx >= 0) compareIds.splice(idx, 1);
+    else {
+        if (compareIds.length >= 4) { alert('Maximum 4 huiles à comparer.'); return; }
+        compareIds.push(id);
+    }
+    renderGallery();
+    renderComparison();
+}
+
+function toggleLab(id) {
+    const idx = labIds.indexOf(id);
+    if (idx >= 0) labIds.splice(idx, 1);
+    else labIds.push(id);
+    renderGallery();
+    renderLab();
+}
+
+function removeCompare(id) { compareIds = compareIds.filter(x => x !== id); renderGallery(); renderComparison(); }
+function removeLab(id) { labIds = labIds.filter(x => x !== id); renderGallery(); renderLab(); }
+
+/* =========================================================
+   INITIALISATION
+   ========================================================= */
+function bindFilters() {
+    document.getElementById('search-input').addEventListener('input', e => {
+        currentFilters.search = e.target.value.trim();
+        renderGallery();
+    });
+
+    document.getElementById('oil-search').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#oil-filter .filter-option').forEach(el => {
+            el.style.display = el.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+        });
+    });
+    document.getElementById('indication-search').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#indication-filter .filter-option').forEach(el => {
+            el.style.display = el.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+        });
+    });
+
+    document.querySelectorAll('.toggle-filter').forEach(t => {
+        t.addEventListener('click', () => {
+            const target = document.getElementById(t.dataset.target);
+            target.classList.toggle('collapsed');
+            t.textContent = target.classList.contains('collapsed') ? '▶' : '▼';
+        });
+    });
+
+    document.querySelectorAll('input[data-filter]').forEach(cb => {
+        cb.addEventListener('change', () => {
+            const type = cb.dataset.filter;
+            const val = cb.value;
+            if (type === 'oil') {
+                const id = parseInt(val);
+                cb.checked ? currentFilters.oilIds.add(id) : currentFilters.oilIds.delete(id);
+            } else if (type === 'family') {
+                cb.checked ? currentFilters.families.add(val) : currentFilters.families.delete(val);
+            } else if (type === 'prop') {
+                cb.checked ? currentFilters.props.add(val) : currentFilters.props.delete(val);
+            } else if (type === 'indication') {
+                cb.checked ? currentFilters.indications.add(val) : currentFilters.indications.delete(val);
+            } else if (type === 'ci') {
+                cb.checked ? currentFilters.contraindications.add(val) : currentFilters.contraindications.delete(val);
+            }
+            renderGallery();
+        });
+    });
+
+    document.querySelectorAll('#evidence-filter input').forEach(cb => {
+        cb.addEventListener('change', () => {
+            cb.checked ? currentFilters.evidence.add(cb.value) : currentFilters.evidence.delete(cb.value);
+            renderGallery();
+        });
+    });
+
+    document.getElementById('reset-filters').addEventListener('click', () => {
+        currentFilters = { search: '', oilIds: new Set(), families: new Set(), props: new Set(), indications: new Set(), contraindications: new Set(), evidence: new Set() };
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        document.getElementById('search-input').value = '';
+        document.getElementById('oil-search').value = '';
+        document.getElementById('indication-search').value = '';
+        renderGallery();
+    });
+}
+
+function bindViews() {
+    document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const view = btn.dataset.view;
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(view + '-view').classList.add('active');
+            if (view === 'comparison') renderComparison();
+            if (view === 'lab') renderLab();
+            if (view === 'symptom') renderSymptomResults(document.getElementById('symptom-input').value);
+            if (view === 'dilution') updateDilution();
+        });
+    });
+}
+
+function bindSymptom() {
+    const input = document.getElementById('symptom-input');
+    let timer;
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => renderSymptomResults(input.value), 200);
+    });
+    renderSymptomQuickTags();
+    renderSymptomResults('');
+}
+
+function bindDilution() {
+    document.getElementById('dil-vol').addEventListener('input', updateDilution);
+    document.getElementById('dil-pct').addEventListener('input', updateDilution);
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('dil-pct').value = btn.dataset.pct;
+            updateDilution();
+        });
+    });
+    updateDilution();
+}
+
+function bindModal() {
+    const modal = document.getElementById('oil-modal');
+    modal.querySelector('.close-btn').addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('active'); });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    buildFilterOptions();
+    bindFilters();
+    bindViews();
+    bindModal();
+    bindSymptom();
+    bindDilution();
+    renderGallery();
+    renderComparison();
+    renderLab();
+});
+</script>
+</body>
+</html>
