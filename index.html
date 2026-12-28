@@ -236,10 +236,14 @@
         .placeholder { grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-secondary); font-size: 1.1rem; }
         .placeholder .big { font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.5; }
 
-        /* ===== NOUVEAU : RECHERCHE PAR SYMPTÔME ===== */
+        /* ===== RECHERCHE PAR SYMPTÔME ===== */
         .symptom-search-wrap {
             display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;
         }
+        .symptom-input-row {
+            display: flex; gap: 0.6rem; align-items: stretch;
+        }
+        .symptom-input-row .symptom-search-box { flex: 1; }
         .symptom-search-box {
             width: 100%;
             background: var(--bg-card);
@@ -252,6 +256,27 @@
             transition: all 0.3s;
         }
         .symptom-search-box:focus { outline: none; border-color: var(--accent-cyan); box-shadow: var(--shadow-glow); }
+        .mic-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 12px;
+            padding: 0 1.2rem;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .mic-btn:hover { border-color: var(--accent-cyan); box-shadow: var(--shadow-glow); }
+        .mic-btn.recording {
+            background: rgba(255, 0, 212, 0.15);
+            border-color: var(--accent-magenta);
+            animation: pulseMic 1s ease-in-out infinite;
+        }
+        @keyframes pulseMic {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 0, 212, 0.5); }
+            50%      { box-shadow: 0 0 0 12px rgba(255, 0, 212, 0); }
+        }
         .symptom-quick-tags {
             display: flex; flex-wrap: wrap; gap: 0.5rem;
         }
@@ -313,9 +338,19 @@
             background: rgba(0, 212, 255, 0.15);
             border-color: var(--accent-cyan);
         }
+        .symptom-oil-link.owned {
+            background: rgba(163, 194, 147, 0.12);
+            border-color: var(--accent-green);
+        }
         .symptom-oil-link .oil-name { color: var(--text-primary); font-weight: 500; }
         .symptom-oil-link .oil-ct { color: var(--text-secondary); font-size: 0.75rem; font-family: 'Roboto Mono', monospace; }
         .symptom-oil-link .go-arrow { color: var(--accent-cyan); font-size: 1rem; }
+        .owned-badge {
+            display: inline-block; margin-left: 0.4rem;
+            background: var(--accent-green); color: var(--bg-primary);
+            font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.45rem;
+            border-radius: 10px; vertical-align: middle;
+        }
         .symptom-recipe {
             background: rgba(163, 194, 147, 0.08);
             border-left: 3px solid var(--accent-green);
@@ -325,8 +360,15 @@
             color: var(--accent-green);
         }
         .symptom-recipe strong { display: block; margin-bottom: 0.2rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .symptom-recipe-status {
+            margin-top: 0.6rem; padding: 0.45rem 0.8rem;
+            border-radius: 6px; font-size: 0.78rem; font-weight: 500;
+        }
+        .symptom-recipe-status.ready   { background: rgba(163, 194, 147, 0.18); color: var(--accent-green); }
+        .symptom-recipe-status.partial { background: rgba(255, 154, 60, 0.15);  color: var(--accent-orange); }
+        .symptom-recipe-status.missing { background: rgba(255, 0, 212, 0.12);   color: var(--accent-magenta); }
 
-        /* ===== NOUVEAU : CALCULATEUR DE DILUTION ===== */
+        /* ===== CALCULATEUR DE DILUTION ===== */
         .dilution-layout {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -459,6 +501,53 @@
             margin-top: 1rem;
         }
 
+        /* ===== GARDE-MANGER ===== */
+        .pantry-intro {
+            color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;
+            background: var(--bg-card); border-left: 3px solid var(--accent-green);
+            padding: 0.8rem 1rem; border-radius: 6px;
+        }
+        .pantry-summary {
+            display: flex; justify-content: space-between; align-items: center;
+            color: var(--text-primary); font-size: 0.95rem; margin-bottom: 1rem;
+            padding: 0.7rem 1rem; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 8px;
+        }
+        .pantry-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 0.6rem;
+        }
+        .pantry-item {
+            display: flex; align-items: center; gap: 0.7rem;
+            background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 0.6rem 0.9rem; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pantry-item:hover { border-color: var(--accent-cyan); }
+        .pantry-item.owned {
+            background: rgba(163, 194, 147, 0.1);
+            border-color: var(--accent-green);
+        }
+        .pantry-item input[type="checkbox"] { accent-color: var(--accent-green); cursor: pointer; }
+        .pantry-item strong { display: block; font-size: 0.88rem; color: var(--text-primary); }
+        .pantry-ct { font-size: 0.72rem; color: var(--text-secondary); font-family: 'Roboto Mono', monospace; }
+
+        /* ===== HISTORIQUE ===== */
+        .history-section { margin-bottom: 1.8rem; }
+        .history-section h3 {
+            color: var(--accent-cyan); font-size: 1rem; margin-bottom: 0.6rem;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; background: var(--bg-card); border: 1px solid var(--border-color);
+            color: var(--text-primary); padding: 0.7rem 1rem; margin-bottom: 0.4rem;
+            border-radius: 8px; cursor: pointer; font-size: 0.88rem;
+            transition: all 0.2s; font-family: inherit; text-align: left;
+        }
+        .history-item:hover { border-color: var(--accent-cyan); background: rgba(0, 212, 255, 0.06); }
+        .history-time { color: var(--text-secondary); font-size: 0.72rem; white-space: nowrap; margin-left: 0.8rem; }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
@@ -534,6 +623,8 @@
                     <button class="btn btn-secondary view-btn" data-view="lab">★ Mon Labo (<span id="lab-count">0</span>)</button>
                     <button class="btn btn-secondary view-btn" data-view="symptom">🔎 Symptômes</button>
                     <button class="btn btn-secondary view-btn" data-view="dilution">💧 Dilution</button>
+                    <button class="btn btn-secondary view-btn" data-view="pantry">🍎 Garde-manger</button>
+                    <button class="btn btn-secondary view-btn" data-view="history">📜 Historique</button>
                 </div>
                 <div class="results-count"><span id="results-count">0</span> huile(s) affichée(s)</div>
             </div>
@@ -550,16 +641,17 @@
                 <div id="lab-container"></div>
             </section>
 
-            <!-- ===== NOUVEAU : VUE SYMPTÔMES ===== -->
             <section id="symptom-view" class="view-section">
                 <div class="symptom-search-wrap">
-                    <input type="text" class="symptom-search-box" id="symptom-input" placeholder="🔍 Décrivez votre symptôme : mal de gorge, insomnie, brûlure, fatigue...">
+                    <div class="symptom-input-row">
+                        <input type="text" class="symptom-search-box" id="symptom-input" placeholder="🔍 Décrivez votre symptôme : mal de gorge, insomnie, brûlure, fatigue...">
+                        <button id="mic-btn" class="mic-btn" title="Dicter un symptôme">🎤</button>
+                    </div>
                     <div class="symptom-quick-tags" id="symptom-quick-tags"></div>
                 </div>
                 <div class="symptom-results" id="symptom-results"></div>
             </section>
 
-            <!-- ===== NOUVEAU : VUE DILUTION ===== -->
             <section id="dilution-view" class="view-section">
                 <div class="dilution-layout">
                     <div class="dilution-card">
@@ -585,6 +677,9 @@
                             <div class="formula" id="dil-formula">30 ml × 3% ÷ 0,05 = 18 gouttes</div>
                         </div>
                         <div class="drops-visual" id="drops-visual"></div>
+                        <button class="btn" id="print-recipe-btn" style="margin-top:1rem;width:100%;">
+                            🖨️ Imprimer la recette (PDF)
+                        </button>
                         <div class="dilution-warning">
                             ⚠️ <strong>Rappel :</strong> 1 ml ≈ 20 gouttes. Pour les enfants, les femmes enceintes et les peaux sensibles, restez toujours à moins de 1%.
                         </div>
@@ -614,6 +709,14 @@
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <section id="pantry-view" class="view-section">
+                <div id="pantry-container"></div>
+            </section>
+
+            <section id="history-view" class="view-section">
+                <div id="history-list"></div>
             </section>
         </main>
     </div>
@@ -705,7 +808,7 @@ const symptomsDB = [
     { id: 'brulure', name: 'Brûlures / Coups de soleil', keywords: ['brûlure', 'soleil', 'coup de soleil', 'chaleur', 'peau rouge'], description: "Brûlures légères, coups de soleil, échauffements cutanés.", oilIds: [10, 11, 20], recipe: "Application locale : 2 gouttes de lavande vraie pures sur la brûlure (refroidir d'abord à l'eau froide)." },
     { id: 'hematome', name: 'Hématomes / Bleus / Cicatrices', keywords: ['bleu', 'hématome', 'cicatrice', 'coup', 'choc', 'ecchymose'], description: "Bleus, hématomes, cicatrices, suites de traumatismes.", oilIds: [20, 11, 9], recipe: "Massage local : 2 gouttes d'hélichryse + 2 gouttes de lavande aspic dans 5 ml d'huile végétale, 3x/jour." },
     { id: 'acne', name: 'Acné / Peau à problèmes', keywords: ['acné', 'bouton', 'peau', 'gras', 'impureté', 'point noir'], description: "Acné, boutons, peau grasse ou irritée.", oilIds: [7, 8, 9, 19], recipe: "Soin local : 1 goutte de tea tree + 1 goutte de palmarosa diluées dans 5 ml d'huile de jojoba, appliquer matin et soir." },
-    { id: 'fatigue', name: 'Fatigue / Asthénie', keywords: ['fatigue', 'épuisé', 'asthenie', 'coup de barre', 'manque d\'énergie'], description: "Fatigue physique ou nerveuse, manque d'énergie.", oilIds: [22, 12, 34, 16, 26], recipe: "Massage dos : 3 gouttes d'épinette noire + 2 gouttes de romarin verbénone + 2 gouttes de citron dans 10 ml d'huile végétale." },
+    { id: 'fatigue', name: 'Fatigue / Asthénie', keywords: ['fatigue', 'épuisé', 'asthenie', 'coup de barre', "manque d'énergie"], description: "Fatigue physique ou nerveuse, manque d'énergie.", oilIds: [22, 12, 34, 16, 26], recipe: "Massage dos : 3 gouttes d'épinette noire + 2 gouttes de romarin verbénone + 2 gouttes de citron dans 10 ml d'huile végétale." },
     { id: 'jambes', name: 'Jambes lourdes / Circulation', keywords: ['jambe', 'lourde', 'circulation', 'varice', 'hémorroïde', 'veine'], description: "Jambes lourdes, varices, troubles veineux.", oilIds: [37, 19], recipe: "Massage jambes : 3 gouttes de cyprès + 2 gouttes de myrte dans 10 ml d'huile végétale, en remontant des chevilles vers les cuisses." },
     { id: 'urinaire', name: 'Infections urinaires', keywords: ['urine', 'urinaire', 'cystite', 'brûlure urinaire', 'envie fréquente'], description: "Cystites, infections urinaires basses.", oilIds: [1, 19, 7], recipe: "Massage bas-ventre : 2 gouttes de myrte + 1 goutte de tea tree dans 5 ml d'huile végétale, 3x/jour." },
     { id: 'candidose', name: 'Candidose / Mycoses', keywords: ['candidose', 'mycose', 'champignon', 'démangeaison', 'infection cutanée'], description: "Infections fongiques cutanées ou muqueuses.", oilIds: [7, 8, 2, 33], recipe: "Application locale : 2 gouttes de tea tree + 2 gouttes de palmarosa diluées dans 5 ml d'huile végétale, 2x/jour." },
@@ -727,6 +830,13 @@ let currentFilters = {
     contraindications: new Set(),
     evidence: new Set()
 };
+
+/* =========================================================
+   UTILITAIRES
+   ========================================================= */
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 /* =========================================================
    RADAR CHART
@@ -880,8 +990,49 @@ function renderGallery() {
 }
 
 /* =========================================================
-   RENDU COMPARAISON
+   COMPARAISON / LABO
    ========================================================= */
+function toggleCompare(id) {
+    if (compareIds.includes(id)) {
+        compareIds = compareIds.filter(x => x !== id);
+    } else {
+        compareIds.push(id);
+        if (compareIds.length > 4) compareIds.shift();
+    }
+    document.getElementById('compare-count').textContent = compareIds.length;
+    renderGallery();
+    if (document.getElementById('comparison-view').classList.contains('active')) {
+        renderComparison();
+    }
+}
+
+function toggleLab(id) {
+    if (labIds.includes(id)) {
+        labIds = labIds.filter(x => x !== id);
+    } else {
+        labIds.push(id);
+    }
+    document.getElementById('lab-count').textContent = labIds.length;
+    renderGallery();
+    if (document.getElementById('lab-view').classList.contains('active')) {
+        renderLab();
+    }
+}
+
+function removeCompare(id) {
+    compareIds = compareIds.filter(x => x !== id);
+    document.getElementById('compare-count').textContent = compareIds.length;
+    renderComparison();
+    renderGallery();
+}
+
+function removeLab(id) {
+    labIds = labIds.filter(x => x !== id);
+    document.getElementById('lab-count').textContent = labIds.length;
+    renderLab();
+    renderGallery();
+}
+
 function renderComparison() {
     const container = document.getElementById('comparison-container');
     document.getElementById('compare-count').textContent = compareIds.length;
@@ -928,9 +1079,6 @@ function renderComparison() {
     `).join('');
 }
 
-/* =========================================================
-   RENDU MON LABO
-   ========================================================= */
 function renderLab() {
     const container = document.getElementById('lab-container');
     document.getElementById('lab-count').textContent = labIds.length;
@@ -972,7 +1120,87 @@ function renderLab() {
 }
 
 /* =========================================================
-   RENDU SYMPTÔMES
+   MODAL
+   ========================================================= */
+function openModal(id) {
+    const o = oilsData.find(x => x.id === id);
+    if (!o) return;
+    const modal = document.getElementById('oil-modal');
+    const body = modal.querySelector('.modal-body');
+
+    const ciHtml = o.contraindications.length
+        ? o.contraindications.map(ci => `<div class="ci-warning">⚠️ ${ci.replace(/-/g, ' ')}</div>`).join('')
+        : '<p>Aucune contre-indication majeure connue.</p>';
+
+    body.innerHTML = `
+        <h2>${o.name}</h2>
+        <div class="latin-name">${o.latinName} — ${o.chemotype}</div>
+
+        <div class="modal-section">
+            <h3>Description</h3>
+            <p>${o.description}</p>
+        </div>
+
+        <div class="modal-grid">
+            <div class="modal-section">
+                <h3>Propriétés thérapeutiques</h3>
+                ${PROPS.map(p => `
+                    <div style="margin-bottom:0.5rem;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-secondary);">
+                            <span>${p.full}</span><span>${o.properties[p.key]}/5</span>
+                        </div>
+                        <div class="evidence-bar"><div class="evidence-level" style="width:${(o.properties[p.key]/5)*100}%"></div></div>
+                    </div>
+                `).join('')}
+            </div>
+
+            <div class="modal-section">
+                <h3>Informations</h3>
+                <p><strong>Famille :</strong> ${o.family}</p>
+                <p><strong>Chémotype :</strong> ${o.chemotype}</p>
+                <p><strong>Composés :</strong> ${o.chemicalCompounds.join(', ')}</p>
+                <p><strong>Niveau de preuve :</strong> ${o.evidenceType === 'scientifique' ? 'Scientifique avéré' : 'Usage traditionnel'} — ${o.evidenceLevel}/5</p>
+            </div>
+        </div>
+
+        <div class="modal-section">
+            <h3>Usages</h3>
+            <div class="usage-grid">
+                ${Object.entries(o.usages).map(([mode, desc]) =>
+                    `<div class="usage-box"><strong>${mode}</strong><span>${desc}</span></div>`
+                ).join('')}
+            </div>
+        </div>
+
+        <div class="modal-section">
+            <h3>Indications</h3>
+            <ul>${o.indications.map(i => `<li>${i}</li>`).join('')}</ul>
+        </div>
+
+        <div class="modal-section">
+            <h3>Contre-indications</h3>
+            ${ciHtml}
+        </div>
+
+        <div class="modal-section">
+            <h3>Posologie</h3>
+            <p>${o.posologie}</p>
+        </div>
+
+        <div class="modal-section">
+            <h3>Histoire</h3>
+            <p>${o.history}</p>
+        </div>
+    `;
+    modal.classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('oil-modal').classList.remove('active');
+}
+
+/* =========================================================
+   SYMPTÔMES
    ========================================================= */
 function renderSymptomQuickTags() {
     const container = document.getElementById('symptom-quick-tags');
@@ -981,67 +1209,68 @@ function renderSymptomQuickTags() {
     ).join('');
     container.querySelectorAll('.quick-tag').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.getElementById('symptom-input').value = btn.textContent;
-            renderSymptomResults(btn.textContent);
+            const q = btn.textContent;
+            document.getElementById('symptom-input').value = q;
+            renderSymptomResults(q);
+            addSymptomHistory(q);
         });
     });
 }
 
 function renderSymptomResults(query = '') {
     const container = document.getElementById('symptom-results');
-    const q = query.toLowerCase().trim();
+    const q = (query || '').toLowerCase().trim();
+    const pantry = loadPantry();
 
-    let matches = [];
-    if (!q) {
-        matches = symptomsDB;
-    } else {
-        matches = symptomsDB.filter(s => {
-            if (s.name.toLowerCase().includes(q)) return true;
-            if (s.description.toLowerCase().includes(q)) return true;
-            if (s.keywords.some(k => k.toLowerCase().includes(q) || q.includes(k.toLowerCase()))) return true;
-            // Recherche aussi dans les noms d'huiles recommandées
-            const oilNames = s.oilIds.map(id => {
-                const o = oilsData.find(x => x.id === id);
-                return o ? (o.name + ' ' + o.tags.join(' ')).toLowerCase() : '';
-            }).join(' ');
-            if (oilNames.includes(q)) return true;
-            return false;
-        });
-    }
+    let matches = !q ? symptomsDB : symptomsDB.filter(s => {
+        if (s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)) return true;
+        if (s.keywords.some(k => k.toLowerCase().includes(q) || q.includes(k.toLowerCase()))) return true;
+        const oilHay = s.oilIds.map(id => {
+            const o = oilsData.find(x => x.id === id);
+            return o ? `${o.name} ${o.tags.join(' ')}`.toLowerCase() : '';
+        }).join(' ');
+        return oilHay.includes(q);
+    });
 
     if (!matches.length) {
-        container.innerHTML = `<div class="placeholder"><span class="big">🤔</span>Aucun symptôme trouvé pour « ${query} ».<br><span style="font-size:0.85rem;">Essayez : mal de gorge, insomnie, fatigue, brûlure...</span></div>`;
+        container.innerHTML = `<div class="placeholder"><span class="big">🤔</span>Aucun symptôme trouvé pour « ${escapeHtml(query)} ».<br><span style="font-size:0.85rem;">Essayez : mal de gorge, insomnie, fatigue, brûlure…</span></div>`;
         return;
     }
 
     container.innerHTML = matches.map(s => {
         const oils = s.oilIds.map(id => oilsData.find(o => o.id === id)).filter(Boolean);
+        const ownedCount = oils.filter(o => pantry.has(o.id)).length;
+        const status = ownedCount === oils.length ? 'ready'
+                      : ownedCount > 0 ? 'partial' : 'missing';
+        const statusLabel = status === 'ready'   ? '✅ Toutes les huiles disponibles dans votre garde-manger'
+                         : status === 'partial' ? `🟡 ${ownedCount}/${oils.length} huiles disponibles dans votre garde-manger`
+                         : '🔴 Aucune huile de cette recette dans votre garde-manger';
         return `
         <div class="symptom-card">
             <h3>🩺 ${s.name}</h3>
             <p class="symptom-desc">${s.description}</p>
             <div class="symptom-oils">
-                ${oils.map(o => `
-                    <div class="symptom-oil-link" data-oil-id="${o.id}">
+                ${oils.map(o => {
+                    const owned = pantry.has(o.id);
+                    return `<div class="symptom-oil-link ${owned ? 'owned' : ''}" data-oil-id="${o.id}">
                         <div>
-                            <div class="oil-name">${o.name}</div>
+                            <div class="oil-name">${o.name} ${owned ? '<span class="owned-badge">✓ vous l\'avez</span>' : ''}</div>
                             <div class="oil-ct">${o.chemotype}</div>
                         </div>
                         <span class="go-arrow">→</span>
-                    </div>
-                `).join('')}
+                    </div>`;
+                }).join('')}
             </div>
             <div class="symptom-recipe">
                 <strong>💡 Recette recommandée</strong>
                 ${s.recipe}
             </div>
+            <div class="symptom-recipe-status ${status}">${statusLabel}</div>
         </div>`;
     }).join('');
 
     container.querySelectorAll('.symptom-oil-link').forEach(el => {
-        el.addEventListener('click', () => {
-            openModal(parseInt(el.dataset.oilId));
-        });
+        el.addEventListener('click', () => openModal(parseInt(el.dataset.oilId)));
     });
 }
 
@@ -1051,7 +1280,6 @@ function renderSymptomResults(query = '') {
 function updateDilution() {
     const vol = parseFloat(document.getElementById('dil-vol').value) || 0;
     const pct = parseFloat(document.getElementById('dil-pct').value) || 0;
-    // 1 ml ≈ 20 gouttes → 1 goutte = 0.05 ml
     const drops = Math.round(vol * (pct / 100) / 0.05);
     const oilMl = (vol * pct / 100).toFixed(2);
 
@@ -1059,7 +1287,6 @@ function updateDilution() {
     document.getElementById('dil-formula').textContent =
         `${vol} ml × ${pct}% ÷ 0,05 = ${drops} gouttes (${oilMl} ml d'HE)`;
 
-    // Visualisation des gouttes (max 60)
     const visual = document.getElementById('drops-visual');
     const show = Math.min(drops, 60);
     visual.innerHTML = '';
@@ -1075,147 +1302,326 @@ function updateDilution() {
         more.style.fontSize = '0.8rem';
         more.style.color = 'var(--text-secondary)';
         more.style.marginLeft = '0.5rem';
-        more.textContent = `+${drops - 60}`;
+        more.textContent = `+${drops - 60} autres`;
         visual.appendChild(more);
     }
+
+    clearTimeout(updateDilution._timer);
+    updateDilution._timer = setTimeout(() => {
+        if (vol > 0 && pct > 0) saveDilutionHistory(vol, pct, drops);
+    }, 800);
 }
 
 /* =========================================================
-   MODALE
+   HISTORIQUE (localStorage)
    ========================================================= */
-function openModal(id) {
-    const o = oilsData.find(x => x.id === id);
-    if (!o) return;
-    const modal = document.getElementById('oil-modal');
-    const body = modal.querySelector('.modal-body');
-    body.innerHTML = `
-        <h2>${o.name}</h2>
-        <div class="latin-name">${o.latinName} — ${o.chemotype}</div>
-        <div class="modal-grid">
-            <div>
-                <div class="modal-section">
-                    <h3>Description</h3>
-                    <p>${o.description}</p>
-                </div>
-                <div class="modal-section">
-                    <h3>Profil des propriétés</h3>
-                    <div style="display:flex;justify-content:center;">${createRadarChart(o.properties, 220)}</div>
-                </div>
-                <div class="modal-section">
-                    <h3>Famille & composés</h3>
-                    <p><strong>Famille :</strong> ${o.family}</p>
-                    <p><strong>Chémotype :</strong> ${o.chemotype}</p>
-                    <ul>${o.chemicalCompounds.map(c => `<li>${c}</li>`).join('')}</ul>
-                </div>
-            </div>
-            <div>
-                <div class="modal-section">
-                    <h3>Usages</h3>
-                    <div class="usage-grid">
-                        ${Object.entries(o.usages).map(([mode, desc]) =>
-                            `<div class="usage-box"><strong>${mode}</strong><span>${desc}</span></div>`
-                        ).join('')}
-                    </div>
-                </div>
-                <div class="modal-section">
-                    <h3>Indications</h3>
-                    <ul>${o.indications.map(i => `<li>${i}</li>`).join('')}</ul>
-                </div>
-                <div class="modal-section">
-                    <h3>Posologie</h3>
-                    <p>${o.posologie}</p>
-                </div>
-                <div class="modal-section">
-                    <h3>Contre-indications</h3>
-                    ${o.contraindications.length
-                        ? o.contraindications.map(ci => `<div class="ci-warning">⚠ ${ci.replace(/-/g, ' ')}</div>`).join('')
-                        : '<p>Aucune contre-indication majeure connue.</p>'}
-                </div>
-                <div class="modal-section">
-                    <h3>Niveau de preuve</h3>
-                    <div class="evidence-bar"><div class="evidence-level" style="width:${(o.evidenceLevel / 5) * 100}%"></div></div>
-                    <p style="margin-top:0.4rem;font-size:0.85rem;">${o.evidenceType === 'scientifique' ? 'Scientifique avéré' : 'Usage traditionnel'} — ${o.evidenceLevel}/5</p>
-                </div>
-                <div class="modal-section">
-                    <h3>Histoire & tradition</h3>
-                    <p>${o.history}</p>
-                </div>
-            </div>
-        </div>
-    `;
-    modal.classList.add('active');
+const HISTORY_KEY = 'aroma_history_v1';
+const PANTRY_KEY  = 'aroma_pantry_v1';
+
+function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || { symptoms: [], dilutions: [] }; }
+    catch { return { symptoms: [], dilutions: [] }; }
+}
+function saveHistory(h) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch {}
 }
 
-/* =========================================================
-   ACTIONS
-   ========================================================= */
-function toggleCompare(id) {
-    const idx = compareIds.indexOf(id);
-    if (idx >= 0) compareIds.splice(idx, 1);
-    else {
-        if (compareIds.length >= 4) { alert('Maximum 4 huiles à comparer.'); return; }
-        compareIds.push(id);
+function addSymptomHistory(query) {
+    if (!query || !query.trim()) return;
+    const h = loadHistory();
+    const q = query.trim();
+    h.symptoms = [{ q, t: Date.now() }, ...h.symptoms.filter(x => x.q.toLowerCase() !== q.toLowerCase())].slice(0, 12);
+    saveHistory(h);
+    if (document.getElementById('history-view').classList.contains('active')) renderHistory();
+}
+
+function saveDilutionHistory(vol, pct, drops) {
+    const h = loadHistory();
+    h.dilutions = [
+        { vol, pct, drops, t: Date.now() },
+        ...h.dilutions.filter(x => !(x.vol === vol && x.pct === pct))
+    ].slice(0, 12);
+    saveHistory(h);
+    if (document.getElementById('history-view').classList.contains('active')) renderHistory();
+}
+
+function formatTime(t) {
+    const diff = Date.now() - t;
+    if (diff < 60000) return "à l'instant";
+    if (diff < 3600000) return `il y a ${Math.floor(diff / 60000)} min`;
+    if (diff < 86400000) return `il y a ${Math.floor(diff / 3600000)} h`;
+    return new Date(t).toLocaleDateString('fr-FR');
+}
+
+function renderHistory() {
+    const h = loadHistory();
+    const container = document.getElementById('history-list');
+    if (!container) return;
+
+    if (!h.symptoms.length && !h.dilutions.length) {
+        container.innerHTML = `<div class="placeholder"><span class="big">📜</span>Aucun historique pour le moment.<br><span style="font-size:0.85rem;">Vos recherches de symptômes et calculs de dilution apparaîtront ici.</span></div>`;
+        return;
     }
-    renderGallery();
-    renderComparison();
+
+    let html = '';
+    if (h.symptoms.length) {
+        html += `<div class="history-section">
+            <h3>🔎 Symptômes recherchés</h3>
+            ${h.symptoms.map(s => `
+                <button class="history-item" data-type="symptom" data-q="${escapeHtml(s.q)}">
+                    <span>${escapeHtml(s.q)}</span>
+                    <span class="history-time">${formatTime(s.t)}</span>
+                </button>`).join('')}
+        </div>`;
+    }
+    if (h.dilutions.length) {
+        html += `<div class="history-section">
+            <h3>💧 Calculs de dilution</h3>
+            ${h.dilutions.map(d => `
+                <button class="history-item" data-type="dilution" data-vol="${d.vol}" data-pct="${d.pct}">
+                    <span>${d.vol} ml × ${d.pct}% = ${d.drops} gouttes</span>
+                    <span class="history-time">${formatTime(d.t)}</span>
+                </button>`).join('')}
+        </div>`;
+    }
+
+    html += `<button class="btn btn-secondary" id="clear-history-btn" style="margin-top:1rem;">🗑️ Vider l'historique</button>`;
+    container.innerHTML = html;
+
+    container.querySelectorAll('.history-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (btn.dataset.type === 'symptom') {
+                switchView('symptom');
+                document.getElementById('symptom-input').value = btn.dataset.q;
+                renderSymptomResults(btn.dataset.q);
+            } else {
+                switchView('dilution');
+                document.getElementById('dil-vol').value = btn.dataset.vol;
+                document.getElementById('dil-pct').value = btn.dataset.pct;
+                updateDilution();
+            }
+        });
+    });
+
+    document.getElementById('clear-history-btn')?.addEventListener('click', () => {
+        if (confirm("Vider tout l'historique ?")) {
+            saveHistory({ symptoms: [], dilutions: [] });
+            renderHistory();
+        }
+    });
 }
 
-function toggleLab(id) {
-    const idx = labIds.indexOf(id);
-    if (idx >= 0) labIds.splice(idx, 1);
-    else labIds.push(id);
-    renderGallery();
-    renderLab();
+/* =========================================================
+   MODE GARDE-MANGER
+   ========================================================= */
+function loadPantry() {
+    try { return new Set(JSON.parse(localStorage.getItem(PANTRY_KEY)) || []); }
+    catch { return new Set(); }
+}
+function savePantry(p) {
+    try { localStorage.setItem(PANTRY_KEY, JSON.stringify([...p])); } catch {}
 }
 
-function removeCompare(id) { compareIds = compareIds.filter(x => x !== id); renderGallery(); renderComparison(); }
-function removeLab(id) { labIds = labIds.filter(x => x !== id); renderGallery(); renderLab(); }
+function togglePantryOil(id) {
+    const p = loadPantry();
+    p.has(id) ? p.delete(id) : p.add(id);
+    savePantry(p);
+    renderPantryView();
+    const inp = document.getElementById('symptom-input');
+    if (inp && inp.value.trim() && document.getElementById('symptom-view').classList.contains('active')) {
+        renderSymptomResults(inp.value);
+    }
+}
+
+function renderPantryView() {
+    const pantry = loadPantry();
+    const container = document.getElementById('pantry-container');
+    if (!container) return;
+
+    container.innerHTML = `
+        <p class="pantry-intro">
+            🍎 Cochez les huiles que vous possédez. Dans la vue <strong>🔎 Symptômes</strong>,
+            les recettes vous indiqueront automatiquement quelles huiles vous avez déjà.
+        </p>
+        <div class="pantry-summary">
+            <strong>${pantry.size}</strong> / ${oilsData.length} huiles dans votre garde-manger
+            ${pantry.size ? `<button class="btn btn-secondary" id="clear-pantry-btn" style="padding:0.3rem 0.8rem;font-size:0.8rem;">Tout décocher</button>` : ''}
+        </div>
+        <div class="pantry-grid">
+            ${oilsData.map(o => `
+                <label class="pantry-item ${pantry.has(o.id) ? 'owned' : ''}">
+                    <input type="checkbox" ${pantry.has(o.id) ? 'checked' : ''} data-pantry-id="${o.id}">
+                    <div>
+                        <strong>${o.name}</strong>
+                        <span class="pantry-ct">${o.chemotype}</span>
+                    </div>
+                </label>`).join('')}
+        </div>`;
+
+    container.querySelectorAll('[data-pantry-id]').forEach(cb => {
+        cb.addEventListener('change', () => togglePantryOil(parseInt(cb.dataset.pantryId)));
+    });
+    document.getElementById('clear-pantry-btn')?.addEventListener('click', () => {
+        savePantry(new Set());
+        renderPantryView();
+    });
+}
+
+/* =========================================================
+   MODE VOCAL
+   ========================================================= */
+function initVoiceMode() {
+    const micBtn = document.getElementById('mic-btn');
+    const input  = document.getElementById('symptom-input');
+    if (!micBtn || !input) return;
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+        micBtn.style.display = 'none';
+        return;
+    }
+
+    const recog = new SR();
+    recog.lang = 'fr-FR';
+    recog.continuous = false;
+    recog.interimResults = false;
+
+    micBtn.addEventListener('click', () => {
+        if (micBtn.classList.contains('recording')) recog.stop();
+        else { try { recog.start(); } catch(e) { console.warn(e); } }
+    });
+
+    recog.onstart = () => {
+        micBtn.classList.add('recording');
+        micBtn.textContent = '⏹️';
+        input.placeholder = '🎤 Parlez... (ex : « mal de gorge »)';
+    };
+    recog.onend = () => {
+        micBtn.classList.remove('recording');
+        micBtn.textContent = '🎤';
+        input.placeholder = '🔍 Décrivez votre symptôme : mal de gorge, insomnie, brûlure, fatigue...';
+    };
+    recog.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        input.value = transcript;
+        renderSymptomResults(transcript);
+        addSymptomHistory(transcript);
+    };
+    recog.onerror = (e) => {
+        console.warn('Speech error:', e.error);
+        micBtn.classList.remove('recording');
+        micBtn.textContent = '🎤';
+    };
+}
+
+/* =========================================================
+   EXPORT PDF / IMPRESSION
+   ========================================================= */
+function exportDilutionPDF() {
+    const vol  = parseFloat(document.getElementById('dil-vol').value) || 0;
+    const pct  = parseFloat(document.getElementById('dil-pct').value) || 0;
+    if (!vol || !pct) { alert('Veuillez saisir un volume et une concentration valides.'); return; }
+
+    const drops  = Math.round(vol * (pct / 100) / 0.05);
+    const oilMl  = (vol * pct / 100).toFixed(2);
+    const now    = new Date().toLocaleString('fr-FR', {
+        year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<title>Recette de dilution — Aroma-Analyser</title>
+<style>
+    body { font-family: Georgia, serif; margin: 0 auto; padding: 2.5rem; color: #222; max-width: 720px; line-height: 1.5; }
+    h1 { color: #0a7c9e; font-size: 1.7rem; border-bottom: 3px solid #00d4ff; padding-bottom: 0.5rem; }
+    .subtitle { color: #666; font-size: 0.85rem; margin-bottom: 2rem; }
+    .recipe-box { border: 2px solid #00d4ff; border-radius: 12px; padding: 2rem; background: #f8fdff; margin: 1.5rem 0; text-align: center; }
+    .big-number { font-size: 3.5rem; font-weight: 700; color: #0a7c9e; line-height: 1; }
+    .label { font-size: 1rem; color: #444; margin-top: 0.4rem; }
+    .formula { font-family: 'Courier New', monospace; font-size: 0.8rem; color: #666; margin-top: 1rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid #ddd; font-size: 0.9rem; }
+    th { background: #e8f8ff; color: #0a7c9e; font-weight: 600; }
+    .warning { background: #fff5e6; border-left: 4px solid #ff9a3c; padding: 1rem; font-size: 0.82rem; color: #885500; margin-top: 1.5rem; }
+    .footer { text-align: center; font-size: 0.72rem; color: #999; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee; }
+    @media print { body { padding: 1.5rem; } }
+</style></head><body>
+    <h1>🌿 Recette de dilution d'huile essentielle</h1>
+    <p class="subtitle">Généré le ${now} — Aroma-Analyser</p>
+    <div class="recipe-box">
+        <div class="big-number">${drops} gouttes</div>
+        <div class="label">d'huile essentielle dans ${vol} ml d'huile végétale</div>
+        <div class="formula">${vol} ml × ${pct}% ÷ 0,05 = ${drops} gouttes (${oilMl} ml d'HE)</div>
+    </div>
+    <table>
+        <tr><th>Ingrédient</th><th>Quantité</th></tr>
+        <tr><td>Huile végétale (amande douce, jojoba, macadamia…)</td><td>${vol} ml</td></tr>
+        <tr><td>Huile(s) essentielle(s) selon chémotype</td><td>${drops} gouttes (${oilMl} ml)</td></tr>
+        <tr><td>Flacon</td><td>${vol} ml, verre ambré ou bleu</td></tr>
+    </table>
+    <div class="warning">
+        ⚠️ <strong>Précautions :</strong> Conservez à l'abri de la lumière et de la chaleur.
+        Étiquetez le flacon (nom, date, dilution). Testez sur une petite zone avant utilisation.
+        Pour les enfants, femmes enceintes et allaitantes, consultez un professionnel de santé.
+        1 ml ≈ 20 gouttes. Usage externe uniquement, sauf avis contraire.
+    </div>
+    <div class="footer">Aroma-Analyser — Outil éducatif. Ne remplace pas un avis médical.</div>
+</body></html>`;
+
+    const w = window.open('', '_blank', 'width=820,height=900');
+    if (!w) { alert('Veuillez autoriser les pop-ups pour imprimer la recette.'); return; }
+    w.document.write(html);
+    w.document.close();
+    w.onload = () => setTimeout(() => w.print(), 350);
+}
+
+/* =========================================================
+   NAVIGATION ENTRE VUES
+   ========================================================= */
+function switchView(view) {
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`${view}-view`)?.classList.add('active');
+    document.querySelector(`.view-btn[data-view="${view}"]`)?.classList.add('active');
+
+    const countEl = document.querySelector('.results-count');
+    if (countEl) countEl.style.display = view === 'gallery' ? '' : 'none';
+
+    if (view === 'comparison') renderComparison();
+    if (view === 'lab')        renderLab();
+    if (view === 'symptom')    {
+        renderSymptomQuickTags();
+        const inp = document.getElementById('symptom-input');
+        renderSymptomResults(inp.value || '');
+    }
+    if (view === 'dilution')   updateDilution();
+    if (view === 'pantry')     renderPantryView();
+    if (view === 'history')    renderHistory();
+}
 
 /* =========================================================
    INITIALISATION
    ========================================================= */
-function bindFilters() {
+function initApp() {
+    buildFilterOptions();
+    renderGallery();
+    updateDilution();
+
     document.getElementById('search-input').addEventListener('input', e => {
-        currentFilters.search = e.target.value.trim();
+        currentFilters.search = e.target.value;
         renderGallery();
     });
 
-    document.getElementById('oil-search').addEventListener('input', e => {
-        const q = e.target.value.toLowerCase();
-        document.querySelectorAll('#oil-filter .filter-option').forEach(el => {
-            el.style.display = el.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
-        });
-    });
-    document.getElementById('indication-search').addEventListener('input', e => {
-        const q = e.target.value.toLowerCase();
-        document.querySelectorAll('#indication-filter .filter-option').forEach(el => {
-            el.style.display = el.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
-        });
-    });
-
-    document.querySelectorAll('.toggle-filter').forEach(t => {
-        t.addEventListener('click', () => {
-            const target = document.getElementById(t.dataset.target);
-            target.classList.toggle('collapsed');
-            t.textContent = target.classList.contains('collapsed') ? '▶' : '▼';
-        });
-    });
-
-    document.querySelectorAll('input[data-filter]').forEach(cb => {
+    document.querySelectorAll('[data-filter]').forEach(cb => {
         cb.addEventListener('change', () => {
-            const type = cb.dataset.filter;
-            const val = cb.value;
-            if (type === 'oil') {
-                const id = parseInt(val);
+            const f = cb.dataset.filter;
+            const map = { family: 'families', prop: 'props', indication: 'indications', ci: 'contraindications' };
+            if (f === 'oil') {
+                const id = parseInt(cb.value);
                 cb.checked ? currentFilters.oilIds.add(id) : currentFilters.oilIds.delete(id);
-            } else if (type === 'family') {
-                cb.checked ? currentFilters.families.add(val) : currentFilters.families.delete(val);
-            } else if (type === 'prop') {
-                cb.checked ? currentFilters.props.add(val) : currentFilters.props.delete(val);
-            } else if (type === 'indication') {
-                cb.checked ? currentFilters.indications.add(val) : currentFilters.indications.delete(val);
-            } else if (type === 'ci') {
-                cb.checked ? currentFilters.contraindications.add(val) : currentFilters.contraindications.delete(val);
+            } else {
+                const set = currentFilters[map[f]];
+                cb.checked ? set.add(cb.value) : set.delete(cb.value);
             }
             renderGallery();
         });
@@ -1228,73 +1634,66 @@ function bindFilters() {
         });
     });
 
-    document.getElementById('reset-filters').addEventListener('click', () => {
-        currentFilters = { search: '', oilIds: new Set(), families: new Set(), props: new Set(), indications: new Set(), contraindications: new Set(), evidence: new Set() };
-        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-        document.getElementById('search-input').value = '';
-        document.getElementById('oil-search').value = '';
-        document.getElementById('indication-search').value = '';
-        renderGallery();
-    });
-}
-
-function bindViews() {
-    document.querySelectorAll('.view-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            const view = btn.dataset.view;
-            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-            document.getElementById(view + '-view').classList.add('active');
-            if (view === 'comparison') renderComparison();
-            if (view === 'lab') renderLab();
-            if (view === 'symptom') renderSymptomResults(document.getElementById('symptom-input').value);
-            if (view === 'dilution') updateDilution();
+    document.querySelectorAll('.toggle-filter').forEach(t => {
+        t.addEventListener('click', () => {
+            const el = document.getElementById(t.dataset.target);
+            if (el) el.classList.toggle('collapsed');
         });
     });
-}
 
-function bindSymptom() {
-    const input = document.getElementById('symptom-input');
-    let timer;
-    input.addEventListener('input', () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => renderSymptomResults(input.value), 200);
+    document.getElementById('oil-search').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#oil-filter .filter-option').forEach(opt => {
+            opt.style.display = opt.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
     });
-    renderSymptomQuickTags();
-    renderSymptomResults('');
-}
+    document.getElementById('indication-search').addEventListener('input', e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('#indication-filter .filter-option').forEach(opt => {
+            opt.style.display = opt.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
 
-function bindDilution() {
+    document.getElementById('reset-filters').addEventListener('click', () => {
+        currentFilters = { search: '', oilIds: new Set(), families: new Set(), props: new Set(), indications: new Set(), contraindications: new Set(), evidence: new Set() };
+        document.querySelectorAll('.filter-option input').forEach(cb => cb.checked = false);
+        document.getElementById('search-input').value = '';
+        renderGallery();
+    });
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById('symptom-input').addEventListener('input', e => {
+        renderSymptomResults(e.target.value);
+    });
+    document.getElementById('symptom-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') addSymptomHistory(e.target.value);
+    });
+
     document.getElementById('dil-vol').addEventListener('input', updateDilution);
     document.getElementById('dil-pct').addEventListener('input', updateDilution);
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.getElementById('dil-pct').value = btn.dataset.pct;
+    document.querySelectorAll('.preset-btn').forEach(b => {
+        b.addEventListener('click', () => {
+            document.getElementById('dil-pct').value = b.dataset.pct;
             updateDilution();
         });
     });
-    updateDilution();
+    document.getElementById('print-recipe-btn')?.addEventListener('click', exportDilutionPDF);
+
+    document.querySelector('.close-btn')?.addEventListener('click', closeModal);
+    document.getElementById('oil-modal').addEventListener('click', e => {
+        if (e.target.id === 'oil-modal') closeModal();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    initVoiceMode();
 }
 
-function bindModal() {
-    const modal = document.getElementById('oil-modal');
-    modal.querySelector('.close-btn').addEventListener('click', () => modal.classList.remove('active'));
-    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('active'); });
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-    buildFilterOptions();
-    bindFilters();
-    bindViews();
-    bindModal();
-    bindSymptom();
-    bindDilution();
-    renderGallery();
-    renderComparison();
-    renderLab();
-});
+document.addEventListener('DOMContentLoaded', initApp);
 </script>
 </body>
 </html>
